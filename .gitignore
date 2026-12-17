@@ -1,6 +1,8 @@
 # Aux files
 spiewnik_koled.*
 !spiewnik_koled.tex
+spiewnik_koled_druk.*
+!spiewnik_koled_druk.tex
 
 # Misc
 *.tif
@@ -9,5 +11,6 @@ spiewnik_koled.*
 
 .DS_store
 # Wersja z akordami
-spiewnik_koled_akordy.*
+spiewnik_koled_akordy*.*
 !spiewnik_koled_akordy.tex
+!spiewnik_koled_akordy_druk.tex

@@ -24,6 +24,20 @@
 \else
   \usepackage[lyric]{songs}
 \fi
+% \bok{A D} na końcu wersu: akordy tego wersu w kolumnie przy prawym marginesie
+% (do kolejnych zwrotek, żeby nie wracać wzrokiem do pierwszej). Tylko w wersji
+% z akordami; w wersji z samym tekstem znika. Krzyżyki jak w \[..]: f#, c#.
+\makeatletter
+\newlength{\bokszer}\setlength{\bokszer}{2.5cm}
+\ifdefined\akordy
+  \newcommand\bok{\SB@begincname\SB@bok}
+  \def\SB@bok#1{\SB@endcname\unskip\nobreak\hfill
+    \hbox to\bokszer{{\color{black!50}\printchord{\spaceskip.45em\relax#1}}\hss}}
+\else
+  \newcommand\bok{\SB@begincname\SB@nobok}
+  \def\SB@nobok#1{\SB@endcname\unskip}
+\fi
+\makeatother
 \usepackage{tocloft}
 \renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
 \renewcommand{\cftsecfont}{\normalfont\small}

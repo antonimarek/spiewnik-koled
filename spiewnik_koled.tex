@@ -43,6 +43,8 @@
 \usepackage{pdfpages}
 \usepackage{tikz}
 \definecolor{akcent}{RGB}{128,24,24}
+\definecolor{okladka}{HTML}{383D45}
+\usepackage{qrcode}
 
 % numer piosenki: drobny, w kolorze, bez szarego tła
 \renewcommand{\printsongnum}[1]{\rmfamily\Large\color{akcent}#1}
@@ -59,6 +61,33 @@
   \fill[akcent] (90:1.7mm) \foreach \k in {1,...,15} {
     -- ({90+22.5*\k}:{mod(\k,2)==1 ? 0.75mm : 1.7mm})} -- cycle;
   \fill[white] (0,0) circle (0.35mm);}}}
+
+% tylna okładka: ostatnia strona broszury. Najpierw puste strony, żeby wypadła
+% na stronie o numerze podzielnym przez 4 (zewnętrzna strona arkusza).
+\ifdefined\akordy
+  \newcommand{\plikpdf}{spiewnik_koled_akordy.pdf}
+\else
+  \newcommand{\plikpdf}{spiewnik_koled.pdf}
+\fi
+\newcount\docelowastrona
+\newcommand{\tylnaokladka}{%
+  \clearpage
+  \docelowastrona=\value{page}\advance\docelowastrona -1
+  \divide\docelowastrona 4 \advance\docelowastrona 1 \multiply\docelowastrona 4
+  \loop\ifnum\value{page}<\docelowastrona
+    \thispagestyle{empty}\null\clearpage\repeat
+  \thispagestyle{empty}
+  \begin{center}\color{okladka}
+  \vspace*{\fill}
+  {\rmfamily\LARGE\scshape\color{akcent}Wesołych Świąt}\par
+  \ozdobnik
+  \vspace{4pt}{\large\the\year}\par
+  \vspace*{\fill}
+  \qrcode[height=26mm,level=M]{https://github.com/antonimarek/spiewnik-koled/releases/latest/download/\plikpdf}\par
+  \vspace{8pt}{\small\scshape Pobierz PDF}\par
+  \vspace{2pt}{\footnotesize github.com/antonimarek/spiewnik-koled}\par
+  \vspace*{6mm}
+  \end{center}}
 
 \begin{document}
 % okładka: prawa połowa rozkładówki A4 = przód
@@ -124,4 +153,6 @@
 \input{Teksty/Polnoc_juz_byla.tex}
 \input{Teksty/Zlota_Jerozolima_i_biedne_Betlejem.tex}
 \end{songs}
+
+\tylnaokladka
 \end{document}

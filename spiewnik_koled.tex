@@ -1,26 +1,44 @@
-\documentclass[twoside]{article}
-\usepackage[a5paper, left = 20mm, right=20mm, top=15mm, bottom=15mm, inner=30mm,]{geometry}
-\usepackage{polski}
+\documentclass[twoside,11pt]{article}
+\usepackage[a5paper, inner=20mm, outer=14mm, top=14mm, bottom=18mm]{geometry}
+\usepackage[polish]{babel}
+\usepackage{ebgaramond}
 \usepackage{fancyhdr}
-% \usepackage{}
-% \graphicspath{ {./Rysunki/} }
+\linespread{1.08}
 
-%ustawienie stopki i numeracji
-\pagestyle{fancyplain}
+% numery stron w stopce, na zewnętrznym brzegu
+\pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-% \fancyfoot[LE]{\thepage}
-% \fancyfoot[RO]{\thepage}
-\usepackage{ifpdf}
-\usepackage[lyric]{songs}
+\fancyfoot[LE,RO]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[LE,RO]{\thepage}}
 
-% \noversenumbers
+% wersja z akordami: spiewnik_koled_akordy.tex definiuje \akordy
+\ifdefined\akordy
+  \usepackage[chorded]{songs}
+  % \chordsoff w plikach działa tylko do końca zwrotki, więc kolejne zwrotki
+  % (bez akordów) dostawałyby interlinię z miejscem na akordy. Każda zwrotka
+  % i refren startuje więc bez akordów; \chordson w pliku włącza je lokalnie.
+  \AtBeginDocument{%
+    \let\SBbeginverse\beginverse\def\beginverse{\chordsoff\SBbeginverse}%
+    \let\SBbeginchorus\beginchorus\def\beginchorus{\chordsoff\SBbeginchorus}}
+\else
+  \usepackage[lyric]{songs}
+\fi
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\setlength{\cftbeforesecskip}{2pt}
+\addto\captionspolish{\renewcommand{\contentsname}{Spis kolęd}}
+\raggedbottom
+% tytuły i akordy w tym samym kroju co tekst
+\renewcommand{\stitlefont}{\rmfamily\Large\scshape}
+\renewcommand{\printchord}[1]{\rmfamily\bfseries\small#1}
+\renewcommand{\snumbgcolor}{white}
 
 \begin{document}
-% \input{toc_format.tex}
-
-% \setcounter{tocdepth}{2}
-% \tableofcontents
+\input{toc_format.tex}
+\tableofcontents
 
 \newpage
 
@@ -29,10 +47,11 @@
 
 \begin{songs}{}
 \songcolumns{1}
-\renewcommand{\chorusfont}{\it}
-% \versesep=5pt plus 2pt minus 2pt
+\renewcommand{\colbotglue}{0pt plus 1fil}
+\renewcommand{\chorusfont}{\itshape}
+\versesep=8pt plus 2pt minus 1pt
 % \columnsep=1cm
-% \baselineadj=1pt plus 1pt minus 0pt
+\baselineadj=0pt plus 0pt minus 0pt
 \input{Teksty/Ach_ubogi.tex}
 \input{Teksty/Aniol_pasterzom.tex}
 \input{Teksty/Bog_sie_rodzi.tex}

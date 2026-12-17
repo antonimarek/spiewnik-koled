@@ -1,9 +1,7 @@
+% Wpisy do spisu treści dla każdej piosenki (tytuł + numer strony).
 \newcommand\toctitle{}
-\newcommand\toclink{}
-{\makeatletter\gdef\toclink{\@ifundefined{href}{}{{song\theSB@songsnum-\thesongnum
-                                                   .\ifnum\value{section}=0 1\else2\fi}}}}
 \newcommand\addtotoc[1]{\addtocontents{toc}{\protect\contentsline
-  {\ifnum\value{section}>0sub\fi section}{\numberline\thesongnum#1}{\thepage}\toclink}}
+  {section}{\protect\numberline{\thesongnum}#1}{\thepage}{}}}
 \newsongkey{toc}
   {\def\toctitle{\resettitles\addtotoc\songtitle}}
   {\def\toctitle{\addtotoc{#1}}}

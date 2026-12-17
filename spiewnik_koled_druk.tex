@@ -1,0 +1,23 @@
+% Wersja do druku: broszura z arkuszy A4 (poziomo, po 2 strony A5).
+% Drukować dwustronnie z obracaniem wzdłuż krótszej krawędzi, złożyć na pół i zszyć.
+% Wymaga zbudowanego spiewnik_koled.pdf.
+\documentclass{article}
+\usepackage[a4paper,landscape]{geometry}
+\usepackage{pdfpages}
+\newcommand{\plik}{spiewnik_koled.pdf}
+\begin{document}
+% kolejność stron broszury: n, 1, 2, n-1, n-2, 3, ... (n dopełnione do wielokrotności 4)
+\saveimageresource{\plik}
+\edef\liczbastron{\the\lastsavedimageresourcepages}
+\edef\kolejnosc{\directlua{
+  local n = \liczbastron
+  local N = math.ceil(n / 4) * 4
+  local t = {}
+  local function p(i) table.insert(t, (i <= n) and tostring(i) or "{}") end
+  for k = 0, N / 4 - 1 do
+    p(N - 2*k); p(2*k + 1); p(2*k + 2); p(N - 2*k - 1)
+  end
+  tex.sprint(table.concat(t, ","))
+}}
+\includepdf[pages=\kolejnosc,nup=2x1,noautoscale]{\plik}
+\end{document}

@@ -1,5 +1,5 @@
 \documentclass[twoside,11pt]{article}
-\usepackage[a5paper, inner=20mm, outer=14mm, top=14mm, bottom=18mm]{geometry}
+\usepackage[a5paper, inner=16mm, outer=14mm, top=14mm, bottom=18mm]{geometry}
 \usepackage[polish]{babel}
 \usepackage{ebgaramond}
 \usepackage{fancyhdr}
@@ -26,40 +26,68 @@
 \fi
 \usepackage{tocloft}
 \renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
-\renewcommand{\cftsecfont}{\normalfont}
-\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsecfont}{\normalfont\small}
+\renewcommand{\cftsecpagefont}{\normalfont\small}
 \setlength{\cftbeforesecskip}{0pt}
 \setlength{\cftbeforetoctitleskip}{0pt}
-\setlength{\cftaftertoctitleskip}{8pt}
-\addto\captionspolish{\renewcommand{\contentsname}{Spis kolęd}}
+\setlength{\cftaftertoctitleskip}{4pt}
+\addto\captionspolish{\renewcommand{\contentsname}{Spis treści}}
 \raggedbottom
 % tytuły i akordy w tym samym kroju co tekst
 \renewcommand{\stitlefont}{\rmfamily\Large\scshape}
 \renewcommand{\printchord}[1]{\rmfamily\bfseries\small#1}
 \renewcommand{\snumbgcolor}{white}
 
-\begin{document}
-\input{toc_format.tex}
-\tableofcontents
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{pdfpages}
+\usepackage{tikz}
+\definecolor{akcent}{RGB}{128,24,24}
 
+% numer piosenki: drobny, w kolorze, bez szarego tła
+\renewcommand{\printsongnum}[1]{\rmfamily\Large\color{akcent}#1}
+% numery zwrotek: mniejsze, w kolorze
+\renewcommand{\printversenum}[1]{{\footnotesize\color{akcent}#1.}\ }
+% nagłówki działów
+\renewcommand{\songsection}[1]{%
+  \clearpage
+  \addtocontents{toc}{\protect\tocdzial{#1}}%
+  \begin{center}\rmfamily\LARGE\scshape\color{akcent}#1\end{center}\vspace{1ex}}
+\newcommand{\tocdzial}[1]{\par\vspace{3pt}{\scshape\color{akcent}#1}\par\vspace{1pt}}
+% ozdobnik: uproszczona ośmioramienna gwiazda (sylwetka gwiazdy z okładki)
+\newcommand{\ozdobnik}{\par\vspace{6pt}\centerline{\tikz[baseline]{
+  \fill[akcent] (90:1.7mm) \foreach \k in {1,...,15} {
+    -- ({90+22.5*\k}:{mod(\k,2)==1 ? 0.75mm : 1.7mm})} -- cycle;
+  \fill[white] (0,0) circle (0.35mm);}}}
+
+\begin{document}
+% okładka: prawa połowa rozkładówki A4 = przód
+\includepdf[viewport=421 0 842 595,fitpaper=false]{cover/cover_2021.pdf}
+\thispagestyle{empty}\null\newpage
+
+\input{toc_format.tex}
+{\linespread{1}\selectfont\tableofcontents}
 \newpage
 
-% \songsection{Kolędy}
+\newcounter{nastepnapiosenka}
+\newcommand{\ustawienia}{%
+  \songcolumns{1}%
+  \renewcommand{\colbotglue}{0pt plus 1fil}%
+  \renewcommand{\chorusfont}{\itshape}%
+  \setlength{\cbarwidth}{0.6pt}%
+  \setlength{\sbarheight}{0pt}%
+  \renewcommand{\extendpostlude}{\ozdobnik}%
+  \versesep=8pt plus 2pt minus 1pt
+  \baselineadj=0pt plus 0pt minus 0pt}
 \setlength{\songnumwidth}{.8cm}
 
+\songsection{Kolędy}
 \begin{songs}{}
-\songcolumns{1}
-\renewcommand{\colbotglue}{0pt plus 1fil}
-\renewcommand{\chorusfont}{\itshape}
-\versesep=8pt plus 2pt minus 1pt
-% \columnsep=1cm
-\baselineadj=0pt plus 0pt minus 0pt
+\ustawienia
 \input{Teksty/Ach_ubogi.tex}
 \input{Teksty/Aniol_pasterzom.tex}
 \input{Teksty/Bog_sie_rodzi.tex}
-\input{Teksty/Bracia_patrzcie_jeno.tex}
 \input{Teksty/Cicha_noc.tex}
-\input{Teksty/Dnia_jednego_o_polnocy.tex}
 \input{Teksty/Do_szopy.tex}
 \input{Teksty/Dzisiaj_w_Betlejem.tex}
 \input{Teksty/Gdy_sie_chrystus.tex}
@@ -73,10 +101,8 @@
 \input{Teksty/Mizerna_cicha.tex}
 \input{Teksty/Nie_bylo.tex}
 \input{Teksty/O_gwiazdo.tex}
-\input{Teksty/Oj_Maluski.tex}
 \input{Teksty/Pasterze_mili.tex}
 \input{Teksty/Pojdzmy_wszyscy.tex}
-\input{Teksty/Polnoc_juz_byla.tex}
 \input{Teksty/Przybiezeli_do_Betlejem.tex}
 \input{Teksty/Przystapmy_do_szopy.tex}
 \input{Teksty/Tryumfy.tex}
@@ -85,7 +111,17 @@
 \input{Teksty/Wesola_nowine.tex}
 \input{Teksty/Wsrod_nocnej_ciszy.tex}
 \input{Teksty/Z_narodzenia_Pana.tex}
-\input{Teksty/Zlota_Jerozolima_i_biedne_Betlejem.tex}
+\setcounter{nastepnapiosenka}{\value{songnum}}
+\end{songs}
 
+\songsection{Pastorałki}
+\begin{songs}{}
+\setcounter{songnum}{\value{nastepnapiosenka}}
+\ustawienia
+\input{Teksty/Bracia_patrzcie_jeno.tex}
+\input{Teksty/Dnia_jednego_o_polnocy.tex}
+\input{Teksty/Oj_Maluski.tex}
+\input{Teksty/Polnoc_juz_byla.tex}
+\input{Teksty/Zlota_Jerozolima_i_biedne_Betlejem.tex}
 \end{songs}
 \end{document}

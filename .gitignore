@@ -8,3 +8,6 @@ spiewnik_koled.*
 *.log
 
 .DS_store
+# Wersja z akordami
+spiewnik_koled_akordy.*
+!spiewnik_koled_akordy.tex

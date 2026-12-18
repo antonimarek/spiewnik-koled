@@ -8,7 +8,9 @@
 
 **[antonimarek.github.io/spiewnik-koled](https://antonimarek.github.io/spiewnik-koled/)**: wszystkie kolędy w przeglądarce, z wyszukiwarką i **transpozycją akordów** (przyciski − / +, z podpowiedzią kapodastra). Wybrana tonacja, wielkość czcionki i włączenie akordów zapamiętują się w przeglądarce; tryb ciemny według ustawień telefonu.
 
-Strona generuje się automatycznie z tych samych plików co PDF-y (`scripts/strona.py`) przy każdym pushu na `main`. Lokalnie: `python3 scripts/strona.py`, wynik w `_site/index.html`.
+Stronę można dodać do ekranu głównego telefonu i otwierać jak aplikację: na iPhonie w Safari **Udostępnij → Do ekranu początkowego**, na Androidzie w Chrome **⋮ → Dodaj do ekranu głównego**. Kod QR na tylnej okładce PDF-ów prowadzi na stronę.
+
+Strona generuje się automatycznie z tych samych plików co PDF-y (`scripts/strona.py`; ikonki i manifest w `web/`) przy każdym pushu na `main`. Lokalnie: `python3 scripts/strona.py`, wynik w `_site/index.html`.
 
 ## Pobierz
 

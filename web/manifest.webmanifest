@@ -1,0 +1,16 @@
+{
+  "name": "Śpiewnik kolęd i pastorałek",
+  "short_name": "Śpiewnik",
+  "description": "Kolędy i pastorałki z akordami i transpozycją.",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#801818",
+  "icons": [
+    { "src": "ikona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

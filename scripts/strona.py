@@ -171,7 +171,13 @@ SZABLON = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Śpiewnik kolęd i pastorałek</title>
 <meta name="description" content="{liczba} kolęd i pastorałek z akordami i transpozycją.">
-<link rel="icon" href="gwiazda.svg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Śpiewnik">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -208,6 +214,8 @@ h1 small {{ display: block; font-size: 1.05rem; color: var(--slaby); margin-top:
 .ln {{ color: var(--akcent); min-width: 1.6rem; text-align: right; font-size: .85em; }}
 .past {{ color: var(--akcent); font-style: italic; font-size: .78em; }}
 #lista .past {{ margin-left: auto; padding-left: .5rem; }}
+.pdf {{ text-align: center; font-size: .9rem; color: var(--slaby); margin: .3rem 0 0; }}
+.pdf a {{ color: var(--akcent); }}
 .stopka {{ text-align: center; color: var(--slaby); font-size: .85rem; margin-top: 2rem; }}
 .stopka a {{ color: var(--slaby); }}
 .wstecz {{ color: var(--slaby); text-decoration: none; font-size: .9rem; }}
@@ -260,15 +268,17 @@ body.bez-akordow .tr, body.bez-akordow .kapo {{ display: none; }}
   <button id="wieksza" aria-label="Większa czcionka">A+</button>
 </div>
 <section id="spis">
+  <p class="pdf">Pobierz PDF:
+    <a href="{pobierz}spiewnik_koled.pdf">tekst</a> ·
+    <a href="{pobierz}spiewnik_koled_akordy.pdf">z akordami</a> ·
+    <a href="{pobierz}spiewnik_koled_telefon.pdf">na telefon</a> ·
+    <a href="{pobierz}spiewnik_koled_druk.pdf">do druku</a></p>
   <input id="szukaj" type="search" placeholder="Szukaj kolędy…" autocomplete="off">
   <ol id="lista">
 {lista}
   </ol>
   <p class="stopka">
-    PDF: <a href="{pobierz}spiewnik_koled.pdf">tekst</a> ·
-    <a href="{pobierz}spiewnik_koled_akordy.pdf">z akordami</a> ·
-    <a href="{pobierz}spiewnik_koled_telefon.pdf">na telefon</a> ·
-    <a href="{pobierz}spiewnik_koled_druk.pdf">do druku</a><br>
+    Do druku z akordami: <a href="{pobierz}spiewnik_koled_akordy_druk.pdf">broszura A4</a><br>
     <a href="{repo}">github.com/antonimarek/spiewnik-koled</a>
   </p>
 </section>
@@ -381,5 +391,7 @@ if __name__ == "__main__":
     WYJSCIE.mkdir(exist_ok=True)
     (WYJSCIE / "index.html").write_text(strona(piosenki), encoding="utf-8")
     shutil.copy("cover/gwiazda.svg", WYJSCIE / "gwiazda.svg")
+    for plik in Path("web").iterdir():          # ikonki, favicon, manifest
+        shutil.copy(plik, WYJSCIE / plik.name)
     (WYJSCIE / ".nojekyll").write_text("")
     print(f"Zapisano {WYJSCIE}/index.html ({len(piosenki)} piosenek)")

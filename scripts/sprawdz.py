@@ -6,7 +6,9 @@ Sprawdza:
   - sklejone akordy, np. \\[GDG] zamiast \\[G D G],
   - czy każda piosenka z Teksty/ jest wczytana w spiewnik_koled.tex (i odwrotnie),
   - czy piosenki są wczytane w kolejności alfabetycznej tytułów,
-  - czy każde \\beginsong ma swoje \\endsong.
+  - czy każde \\beginsong ma swoje \\endsong,
+  - czy pliki piosenek używają tylko komend obsługiwanych przez stronę
+    internetową (scripts/strona.py).
 """
 import re
 import subprocess
@@ -16,6 +18,8 @@ from pathlib import Path
 GLOWNY = Path("spiewnik_koled.tex")
 ALFABET = "aąbcćdeęfghijklłmnńoóprsśtuvwxyzźż"
 AKORD = re.compile(r"[A-Ha-h][#b]?(?:sus\d|maj7|m7|7)?(?:/[A-Ha-h][#b]?)?")
+DOZWOLONE = {"beginsong", "endsong", "beginverse", "endverse", "beginchorus", "endchorus",
+             "chordson", "chordsoff", "echo", "rep", "vspace"}
 bledy = []
 
 
@@ -52,6 +56,8 @@ for plik in sorted(Path("Teksty").glob("*.tex")):
             czesci = AKORD.findall(akord)
             if len(czesci) > 1 and "".join(czesci) == akord:
                 blad(f"{plik}:{nr}", f"sklejone akordy \\[{akord}], powinno być \\[{' '.join(czesci)}]")
+    for komenda in sorted(set(re.findall(r"\\([a-zA-Z]+)", tekst)) - DOZWOLONE):
+        blad(plik, f"komenda \\{komenda} nie jest obsługiwana przez stronę (scripts/strona.py)")
     if tekst.count("\\beginsong") != tekst.count("\\endsong"):
         blad(plik, "liczba \\beginsong różni się od liczby \\endsong")
 

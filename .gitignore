@@ -14,3 +14,7 @@ spiewnik_koled_druk.*
 spiewnik_koled_akordy*.*
 !spiewnik_koled_akordy.tex
 !spiewnik_koled_akordy_druk.tex
+
+# Wersja na telefon
+spiewnik_koled_telefon.*
+!spiewnik_koled_telefon.tex

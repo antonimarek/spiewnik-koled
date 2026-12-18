@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Kontrola plików
+        run: python3 scripts/sprawdz.py
+
       - name: Śpiewnik (tekst)
         uses: xu-cheng/latex-action@v3
         with:
@@ -26,6 +29,12 @@ jobs:
         uses: xu-cheng/latex-action@v3
         with:
           root_file: spiewnik_koled_akordy.tex
+          latexmk_use_lualatex: true
+
+      - name: Śpiewnik na telefon
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: spiewnik_koled_telefon.tex
           latexmk_use_lualatex: true
 
       - name: Wersje do druku (broszura A4)
@@ -50,3 +59,4 @@ jobs:
             spiewnik_koled_akordy.pdf
             spiewnik_koled_druk.pdf
             spiewnik_koled_akordy_druk.pdf
+            spiewnik_koled_telefon.pdf

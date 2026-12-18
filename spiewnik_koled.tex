@@ -72,6 +72,28 @@
     -- ({90+22.5*\k}:{mod(\k,2)==1 ? 0.75mm : 1.7mm})} -- cycle;
   \fill[white] (0,0) circle (0.35mm);}}}
 
+% przednia okładka: gwiazda (cover/gwiazda.svg -> gwiazda.pdf), tytuł, rok
+\ifdefined\telefon
+  \newcommand{\rozmiargwiazdy}{42mm}
+\else
+  \newcommand{\rozmiargwiazdy}{58mm}
+\fi
+\newcommand{\przedniaokladka}{%
+  \thispagestyle{empty}
+  \begin{center}\color{okladka}
+  \vspace*{\fill}
+  \includegraphics[height=\rozmiargwiazdy]{cover/gwiazda.pdf}\par
+  \vspace{12mm}
+  {\rmfamily\fontsize{26}{30}\selectfont\scshape Śpiewnik}\par
+  \vspace{3mm}
+  {\rmfamily\Large\scshape kolęd i pastorałek}\par
+  \ifdefined\akordy\vspace{5mm}{\itshape\color{akcent}z akordami}\par\fi
+  \vspace*{\fill}\vspace*{\fill}
+  {\small\the\year}\par
+  \vspace*{4mm}
+  \end{center}
+  \clearpage}
+
 % tylna okładka: ostatnia strona broszury. Najpierw puste strony, żeby wypadła
 % na stronie o numerze podzielnym przez 4 (zewnętrzna strona arkusza).
 \ifdefined\akordy
@@ -100,11 +122,9 @@
   \end{center}}
 
 \begin{document}
-\ifdefined\telefon\else
-% okładka: prawa połowa rozkładówki A4 = przód
-\includepdf[viewport=421 0 842 595,fitpaper=false]{cover/cover_2021.pdf}
-\thispagestyle{empty}\null\newpage
-\fi
+\przedniaokladka
+% w druku odwrocie okładki zostaje puste
+\ifdefined\telefon\else\thispagestyle{empty}\null\newpage\fi
 
 \input{toc_format.tex}
 {\linespread{1}\selectfont\tableofcontents}

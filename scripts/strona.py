@@ -26,7 +26,7 @@ POBIERZ = REPO + "/releases/latest/download/"
 STRONA = "https://antonimarek.github.io/spiewnik-koled/"
 NAZWA = "Śpiewnik kolęd i pastorałek"
 # Kod z Google Search Console (weryfikacja przez tag HTML): sama wartość content="..."
-GOOGLE_WERYFIKACJA = ""
+GOOGLE_WERYFIKACJA = "KBGRqH5lFFZjZEeYpye7SnJCXBmFV4Pk0um3mduMyts"
 
 
 def wczytaj_liste():

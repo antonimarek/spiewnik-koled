@@ -96,11 +96,6 @@
 
 % tylna okładka: ostatnia strona broszury. Najpierw puste strony, żeby wypadła
 % na stronie o numerze podzielnym przez 4 (zewnętrzna strona arkusza).
-\ifdefined\akordy
-  \newcommand{\plikpdf}{spiewnik_koled_akordy.pdf}
-\else
-  \newcommand{\plikpdf}{spiewnik_koled.pdf}
-\fi
 \newcount\docelowastrona
 \newcommand{\tylnaokladka}{%
   \clearpage
@@ -115,9 +110,10 @@
   \ozdobnik
   \vspace{4pt}{\large\the\year}\par
   \vspace*{\fill}
-  \qrcode[height=26mm,level=M]{https://github.com/antonimarek/spiewnik-koled/releases/latest/download/\plikpdf}\par
-  \vspace{8pt}{\small\scshape Pobierz PDF}\par
-  \vspace{2pt}{\footnotesize github.com/antonimarek/spiewnik-koled}\par
+  \qrcode[height=26mm,level=M]{https://antonimarek.github.io/spiewnik-koled/}\par
+  \vspace{8pt}{\small\scshape Śpiewnik online}\par
+  \vspace{2pt}{\footnotesize z transpozycją akordów i plikami PDF}\par
+  \vspace{2pt}{\footnotesize antonimarek.github.io/spiewnik-koled}\par
   \vspace*{6mm}
   \end{center}}
 

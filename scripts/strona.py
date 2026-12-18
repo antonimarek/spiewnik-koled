@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generuje stronę internetową śpiewnika (GitHub Pages) z plików Teksty/*.tex.
 
-Wynik: _site/index.html (jeden plik: HTML, CSS, JS) i _site/gwiazda.svg.
+Wynik: _site/index.html (spis), _site/<kolęda>/index.html (osobna strona każdej
+piosenki, żeby wyszukiwarki widziały je pod własnym adresem), sitemap.xml, ikonki.
 Kolejność i numeracja piosenek jak w spiewnik_koled.tex, więc zgadzają się z PDF-ami.
 
 Obsługiwany podzbiór pakietu songs (pilnuje go scripts/sprawdz.py):
@@ -12,6 +13,7 @@ Obsługiwany podzbiór pakietu songs (pilnuje go scripts/sprawdz.py):
 Uruchomienie z katalogu głównego repozytorium:  python3 scripts/strona.py
 """
 import html
+import json
 import re
 import shutil
 from datetime import date
@@ -21,6 +23,10 @@ GLOWNY = Path("spiewnik_koled.tex")
 WYJSCIE = Path("_site")
 REPO = "https://github.com/antonimarek/spiewnik-koled"
 POBIERZ = REPO + "/releases/latest/download/"
+STRONA = "https://antonimarek.github.io/spiewnik-koled/"
+NAZWA = "Śpiewnik kolęd i pastorałek"
+# Kod z Google Search Console (weryfikacja przez tag HTML): sama wartość content="..."
+GOOGLE_WERYFIKACJA = "KBGRqH5lFFZjZEeYpye7SnJCXBmFV4Pk0um3mduMyts"
 
 
 def wczytaj_liste():
@@ -114,6 +120,12 @@ def piosenka(plik, numer):
         else:
             bloki.append(f'<div class="ref">{wnetrze}</div>')
     pierwszy = re.search(r"\\\[([^\]]*)\]", tekst)
+    pierwsza_linia = ""
+    for l in re.sub(r"\\\[[^\]]*\]", "", tekst).splitlines():
+        l = re.sub(r"\\(rep|echo)\{([^}]*)\}", lambda m: "" if m.group(1) == "rep" else m.group(2), l).strip()
+        if l and not l.startswith("\\"):
+            pierwsza_linia = l.rstrip(" ,;:.!")
+            break
     return {
         "nr": numer,
         "tytul": tytul,
@@ -122,46 +134,120 @@ def piosenka(plik, numer):
         "akordy": bool(pierwszy),
         "html": "".join(bloki),
         "id": plik.stem.lower(),
+        "slug": plik.stem.lower().replace("_", "-"),
+        "poczatek": pierwsza_linia,
     }
 
 
-def strona(piosenki):
+def meta(tytul, opis, adres, jsonld):
+    """Znaczniki dla wyszukiwarek i podglądu linku (Open Graph)."""
+    e = html.escape
+    w = [f'<meta name="description" content="{e(opis)}">',
+         f'<link rel="canonical" href="{adres}">',
+         '<meta property="og:type" content="website">',
+         '<meta property="og:locale" content="pl_PL">',
+         f'<meta property="og:site_name" content="{NAZWA}">',
+         f'<meta property="og:title" content="{e(tytul)}">',
+         f'<meta property="og:description" content="{e(opis)}">',
+         f'<meta property="og:url" content="{adres}">',
+         f'<meta property="og:image" content="{STRONA}ikona-512.png">',
+         '<meta name="twitter:card" content="summary">']
+    if GOOGLE_WERYFIKACJA:
+        w.append(f'<meta name="google-site-verification" content="{e(GOOGLE_WERYFIKACJA)}">')
+    dane = json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/")
+    w.append(f'<script type="application/ld+json">{dane}</script>')
+    return "\n".join(w)
+
+
+def artykul(p, poprz, nast):
+    znacznik = '<span class="past">pastorałka</span>' if p["pastoralka"] else ""
+    nawig = '<nav class="pn">'
+    nawig += (f'<a href="../{poprz["slug"]}/">← {html.escape(poprz["tytul"])}</a>' if poprz else "<span></span>")
+    nawig += (f'<a href="../{nast["slug"]}/">{html.escape(nast["tytul"])} →</a>' if nast else "<span></span>")
+    nawig += "</nav>"
+    autor = f'<p class="autor">{html.escape(p["autor"])}</p>' if p["autor"] else ""
+    narzedzia = ""
+    if p["akordy"]:
+        narzedzia = (
+            '<div class="tr" aria-label="Transpozycja">'
+            '<button class="dol" aria-label="O pół tonu niżej">−</button>'
+            '<span class="ton"></span>'
+            '<button class="gora" aria-label="O pół tonu wyżej">+</button>'
+            '<button class="zero">oryginał</button>'
+            '</div><p class="kapo"></p>')
+    return (
+        f'<article id="p-{p["id"]}" class="piosenka">'
+        f'<a class="wstecz" href="../">← spis</a>'
+        f'<h1 class="tytul"><span class="hn">{p["nr"]}</span>{html.escape(p["tytul"])}</h1>'
+        f'{autor}{znacznik}{narzedzia}<div class="tekst">{p["html"]}</div>{nawig}</article>')
+
+
+def spis(piosenki):
     lista = []
-    artykuly = []
-    for i, p in enumerate(piosenki):
+    for p in piosenki:
         znacznik = '<span class="past">pastorałka</span>' if p["pastoralka"] else ""
         lista.append(
-            f'<li><a href="#{p["id"]}" data-szukaj="{html.escape(p["tytul"].lower())}">'
+            f'<li><a href="{p["slug"]}/" data-szukaj="{html.escape(p["tytul"].lower())}">'
             f'<span class="ln">{p["nr"]}</span><span class="lt">{html.escape(p["tytul"])}</span>{znacznik}</a></li>')
-        poprz = piosenki[i - 1] if i > 0 else None
-        nast = piosenki[i + 1] if i + 1 < len(piosenki) else None
-        nawig = '<nav class="pn">'
-        nawig += (f'<a href="#{poprz["id"]}">← {html.escape(poprz["tytul"])}</a>' if poprz else "<span></span>")
-        nawig += (f'<a href="#{nast["id"]}">{html.escape(nast["tytul"])} →</a>' if nast else "<span></span>")
-        nawig += "</nav>"
-        autor = f'<p class="autor">{html.escape(p["autor"])}</p>' if p["autor"] else ""
-        narzedzia = ""
-        if p["akordy"]:
-            narzedzia = (
-                '<div class="tr" aria-label="Transpozycja">'
-                '<button class="dol" aria-label="O pół tonu niżej">−</button>'
-                '<span class="ton"></span>'
-                '<button class="gora" aria-label="O pół tonu wyżej">+</button>'
-                '<button class="zero">oryginał</button>'
-                '</div><p class="kapo"></p>')
-        artykuly.append(
-            f'<article id="p-{p["id"]}" class="piosenka" hidden>'
-            f'<a class="wstecz" href="#">← spis</a>'
-            f'<h2><span class="hn">{p["nr"]}</span>{html.escape(p["tytul"])}</h2>'
-            f'{autor}{znacznik}{narzedzia}<div class="tekst">{p["html"]}</div>{nawig}</article>')
-    return SZABLON.format(
-        lista="\n".join(lista),
-        artykuly="\n".join(artykuly),
-        liczba=len(piosenki),
-        repo=REPO,
-        pobierz=POBIERZ,
-        rok=date.today().year,
-    )
+    return SPIS.format(lista="\n".join(lista), pobierz=POBIERZ, repo=REPO)
+
+
+def strona_glowna(piosenki):
+    opis = (f"{len(piosenki)} kolęd i pastorałek z tekstem i akordami: transpozycja, "
+            "wersja bez akordów, PDF do druku i na telefon.")
+    jsonld = {"@context": "https://schema.org", "@type": "WebSite", "name": NAZWA,
+              "url": STRONA, "inLanguage": "pl", "description": opis,
+              "author": {"@type": "Person", "name": "Antoni Marek"}}
+    # stare linki #kolęda (sprzed osobnych stron) przekierowują na nowe adresy
+    przekier = ('<script>(function(){var h=decodeURIComponent(location.hash.slice(1));'
+                'if(/^[a-z0-9_]+$/.test(h))location.replace(h.replace(/_/g,"-")+"/");})();</script>')
+    return SZABLON.format(baza="", tytul=NAZWA,
+                          meta=meta(NAZWA + " – teksty i akordy", opis, STRONA, jsonld) + "\n" + przekier,
+                          klasa="", tresc=spis(piosenki))
+
+
+def strona_piosenki(p, poprz, nast):
+    tytul = f'{p["tytul"]} – {"tekst i akordy" if p["akordy"] else "tekst"}'
+    adres = f'{STRONA}{p["slug"]}/'
+    rodzaj = "Pastorałka" if p["pastoralka"] else "Kolęda"
+    opis = f'{rodzaj} „{p["tytul"]}”'
+    if p["poczatek"] and p["poczatek"].lower() != p["tytul"].lower():
+        opis += f': „{p["poczatek"]}…”'
+    opis += (". Pełny tekst z akordami, transpozycja tonacji, wersja bez akordów."
+             if p["akordy"] else ". Pełny tekst.")
+    jsonld = {"@context": "https://schema.org", "@type": "MusicComposition", "name": p["tytul"],
+              "url": adres, "inLanguage": "pl", "genre": rodzaj,
+              "isPartOf": {"@type": "WebSite", "name": NAZWA, "url": STRONA}}
+    if p["autor"]:
+        jsonld["creditText"] = p["autor"]
+    return SZABLON.format(baza="../", tytul=f"{tytul} | Śpiewnik",
+                          meta=meta(tytul, opis, adres, jsonld),
+                          klasa=' class="w-piosence"', tresc=artykul(p, poprz, nast))
+
+
+def mapa(piosenki):
+    dzis = date.today().isoformat()
+    adresy = [STRONA] + [f'{STRONA}{p["slug"]}/' for p in piosenki]
+    wpisy = "".join(f"<url><loc>{a}</loc><lastmod>{dzis}</lastmod></url>\n" for a in adresy)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + wpisy + "</urlset>\n")
+
+
+SPIS = """<section id="spis">
+  <p class="pdf">Pobierz PDF:
+    <a href="{pobierz}spiewnik_koled.pdf">tekst</a> ·
+    <a href="{pobierz}spiewnik_koled_akordy.pdf">z akordami</a> ·
+    <a href="{pobierz}spiewnik_koled_telefon.pdf">na telefon</a> ·
+    <a href="{pobierz}spiewnik_koled_druk.pdf">do druku</a></p>
+  <input id="szukaj" type="search" placeholder="Szukaj kolędy…" autocomplete="off" aria-label="Szukaj kolędy">
+  <ol id="lista">
+{lista}
+  </ol>
+  <p class="stopka">
+    Do druku z akordami: <a href="{pobierz}spiewnik_koled_akordy_druk.pdf">broszura A4</a><br>
+    <a href="{repo}">github.com/antonimarek/spiewnik-koled</a>
+  </p>
+</section>"""
 
 
 SZABLON = r"""<!DOCTYPE html>
@@ -169,11 +255,11 @@ SZABLON = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Śpiewnik kolęd i pastorałek</title>
-<meta name="description" content="{liczba} kolęd i pastorałek z akordami i transpozycją.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="ikona-180.png">
-<link rel="manifest" href="manifest.webmanifest">
+<title>{tytul}</title>
+{meta}
+<link rel="icon" href="{baza}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{baza}ikona-180.png">
+<link rel="manifest" href="{baza}manifest.webmanifest">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Śpiewnik">
@@ -219,7 +305,7 @@ h1 small {{ display: block; font-size: 1.05rem; color: var(--slaby); margin-top:
 .stopka {{ text-align: center; color: var(--slaby); font-size: .85rem; margin-top: 2rem; }}
 .stopka a {{ color: var(--slaby); }}
 .wstecz {{ color: var(--slaby); text-decoration: none; font-size: .9rem; }}
-h2 {{ font-weight: 400; font-variant: small-caps; font-size: 1.6rem; line-height: 1.15; margin: .8rem 0 .2rem;
+h1.tytul {{ font-weight: 400; font-variant: small-caps; font-size: 1.6rem; line-height: 1.15; margin: .8rem 0 .2rem;
   display: flex; gap: .6rem; align-items: baseline; }}
 .hn {{ color: var(--akcent); font-size: .85em; }}
 .autor {{ color: var(--slaby); font-size: .8rem; margin: 0; }}
@@ -256,10 +342,10 @@ body.bez-akordow .tr, body.bez-akordow .kapo {{ display: none; }}
 .ustawienia button[aria-pressed="true"] {{ color: var(--akcent); border-color: var(--akcent); }}
 </style>
 </head>
-<body>
+<body{klasa}>
 <main>
 <header>
-  <a href="#"><img src="gwiazda.svg" alt=""></a>
+  <a href="{baza}"><img src="{baza}gwiazda.svg" alt=""></a>
   <h1>Śpiewnik<small>kolęd i pastorałek</small></h1>
 </header>
 <div class="ustawienia">
@@ -267,22 +353,7 @@ body.bez-akordow .tr, body.bez-akordow .kapo {{ display: none; }}
   <button id="mniejsza" aria-label="Mniejsza czcionka">A−</button>
   <button id="wieksza" aria-label="Większa czcionka">A+</button>
 </div>
-<section id="spis">
-  <p class="pdf">Pobierz PDF:
-    <a href="{pobierz}spiewnik_koled.pdf">tekst</a> ·
-    <a href="{pobierz}spiewnik_koled_akordy.pdf">z akordami</a> ·
-    <a href="{pobierz}spiewnik_koled_telefon.pdf">na telefon</a> ·
-    <a href="{pobierz}spiewnik_koled_druk.pdf">do druku</a></p>
-  <input id="szukaj" type="search" placeholder="Szukaj kolędy…" autocomplete="off">
-  <ol id="lista">
-{lista}
-  </ol>
-  <p class="stopka">
-    Do druku z akordami: <a href="{pobierz}spiewnik_koled_akordy_druk.pdf">broszura A4</a><br>
-    <a href="{repo}">github.com/antonimarek/spiewnik-koled</a>
-  </p>
-</section>
-{artykuly}
+{tresc}
 </main>
 <script>
 (function () {{
@@ -336,25 +407,10 @@ body.bez-akordow .tr, body.bez-akordow .kapo {{ display: none; }}
     ustaw(art, zapis(art.id));
   }});
 
-  // --- widoki: spis albo jedna piosenka (adres #id)
-  var spis = document.getElementById('spis');
-  function pokaz() {{
-    var id = decodeURIComponent(location.hash.slice(1));
-    // id artykułu ma przedrostek p-, żeby przeglądarka nie przewijała sama do kotwicy
-    var art = id && document.getElementById('p-' + id);
-    document.querySelectorAll('article.piosenka').forEach(function (a) {{ a.hidden = a !== art; }});
-    spis.hidden = !!art;
-    document.body.classList.toggle('w-piosence', !!art);
-    document.title = art ? art.querySelector('h2').lastChild.textContent + ' – Śpiewnik' : 'Śpiewnik kolęd i pastorałek';
-    window.scrollTo(0, 0);
-  }}
-  window.addEventListener('hashchange', pokaz);
-  pokaz();
-
   // --- wyszukiwanie bez polskich znaków
   function bezOgonkow(s) {{ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l'); }}
   var szukaj = document.getElementById('szukaj');
-  szukaj.addEventListener('input', function () {{
+  if (szukaj) szukaj.addEventListener('input', function () {{
     var q = bezOgonkow(szukaj.value.trim());
     document.querySelectorAll('#lista a').forEach(function (a) {{
       a.parentNode.hidden = q && bezOgonkow(a.dataset.szukaj).indexOf(q) < 0;
@@ -388,10 +444,18 @@ body.bez-akordow .tr, body.bez-akordow .kapo {{ display: none; }}
 
 if __name__ == "__main__":
     piosenki = [piosenka(p, i) for i, p in enumerate(wczytaj_liste(), 1)]
-    WYJSCIE.mkdir(exist_ok=True)
-    (WYJSCIE / "index.html").write_text(strona(piosenki), encoding="utf-8")
+    if WYJSCIE.exists():
+        shutil.rmtree(WYJSCIE)
+    WYJSCIE.mkdir()
+    (WYJSCIE / "index.html").write_text(strona_glowna(piosenki), encoding="utf-8")
+    for i, p in enumerate(piosenki):
+        poprz = piosenki[i - 1] if i > 0 else None
+        nast = piosenki[i + 1] if i + 1 < len(piosenki) else None
+        (WYJSCIE / p["slug"]).mkdir()
+        (WYJSCIE / p["slug"] / "index.html").write_text(strona_piosenki(p, poprz, nast), encoding="utf-8")
+    (WYJSCIE / "sitemap.xml").write_text(mapa(piosenki), encoding="utf-8")
     shutil.copy("cover/gwiazda.svg", WYJSCIE / "gwiazda.svg")
     for plik in Path("web").iterdir():          # ikonki, favicon, manifest
         shutil.copy(plik, WYJSCIE / plik.name)
     (WYJSCIE / ".nojekyll").write_text("")
-    print(f"Zapisano {WYJSCIE}/index.html ({len(piosenki)} piosenek)")
+    print(f"Zapisano {WYJSCIE}/: spis + {len(piosenki)} stron piosenek + sitemap.xml")

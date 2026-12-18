@@ -4,6 +4,12 @@
 
 ![Podgląd stron śpiewnika: okładka, spis treści, strona z akordami i wersja na telefon](docs/podglad.png)
 
+## Strona internetowa
+
+**[antonimarek.github.io/spiewnik-koled](https://antonimarek.github.io/spiewnik-koled/)**: wszystkie kolędy w przeglądarce, z wyszukiwarką i **transpozycją akordów** (przyciski − / +, z podpowiedzią kapodastra). Wybrana tonacja, wielkość czcionki i włączenie akordów zapamiętują się w przeglądarce; tryb ciemny według ustawień telefonu.
+
+Strona generuje się automatycznie z tych samych plików co PDF-y (`scripts/strona.py`) przy każdym pushu na `main`. Lokalnie: `python3 scripts/strona.py`, wynik w `_site/index.html`.
+
 ## Pobierz
 
 Najnowsza wersja w formacie PDF:

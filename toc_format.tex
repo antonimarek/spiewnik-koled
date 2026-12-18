@@ -1,16 +1,19 @@
-% Wpisy do spisu treści dla każdej piosenki (tytuł + numer strony).
+% Wpisy do spisu treści dla każdej piosenki (tytuł + numer strony + link).
 % Klucz [pastoralka] w \beginsong oznacza pastorałkę w spisie i pod tytułem.
 \newif\ifpastoralka
 \newsongkey{pastoralka}{\pastoralkafalse}[]{\pastoralkatrue}
 \newcommand\znacznikpastoralki{\ {\footnotesize\itshape\color{akcent}pastorałka}}
 \newcommand\toctitle{}
-\newcommand\addtotoc[1]{\ifpastoralka
-    \addtocontents{toc}{\protect\contentsline
-      {section}{\protect\numberline{\thesongnum}#1\protect\znacznikpastoralki}{\thepage}{}}%
-  \else
-    \addtocontents{toc}{\protect\contentsline
-      {section}{\protect\numberline{\thesongnum}#1}{\thepage}{}}%
-  \fi}
+% numer piosenki i nazwa kotwicy (tworzonej przez songs) ustalane od razu,
+% bo sam zapis do .toc odbywa się dopiero przy składaniu strony
+\makeatletter
+\newcommand\addtotoc[1]{%
+  \edef\SBtocnum{\thesongnum}%
+  \edef\SBtoclink{song\theSB@songsnum-\thesongnum.1}%
+  \ifpastoralka\def\SBtocmark{\protect\znacznikpastoralki}\else\def\SBtocmark{}\fi
+  \addtocontents{toc}{\protect\contentsline
+    {section}{\protect\numberline{\SBtocnum}#1\SBtocmark}{\thepage}{\SBtoclink}}}
+\makeatother
 \newsongkey{toc}
   {\def\toctitle{\resettitles\addtotoc\songtitle}}
   {\def\toctitle{\addtotoc{#1}}}

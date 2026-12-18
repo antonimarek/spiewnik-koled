@@ -1,21 +1,64 @@
 # Śpiewnik polskich kolęd i pastorałek
 
+32 kolędy i pastorałki w porządku alfabetycznym, w wersji z samym tekstem i z akordami, do czytania na ekranie, na telefonie albo do wydrukowania w domu jako broszura A5.
+
+![Podgląd stron śpiewnika: okładka, spis treści, strona z akordami i wersja na telefon](docs/podglad.png)
+
+## Pobierz
+
 Najnowsza wersja w formacie PDF:
 
 - [śpiewnik (sam tekst)](https://github.com/antonimarek/spiewnik-koled/releases/latest/download/spiewnik_koled.pdf)
 - [śpiewnik z akordami](https://github.com/antonimarek/spiewnik-koled/releases/latest/download/spiewnik_koled_akordy.pdf)
+- [na telefon](https://github.com/antonimarek/spiewnik-koled/releases/latest/download/spiewnik_koled_telefon.pdf): większa czcionka, każda piosenka na osobnej stronie, klikalny spis treści
 
 Do druku w domu (A4, druk dwustronny z obracaniem wzdłuż krótszej krawędzi, potem złożyć na pół i zszyć):
 
 - [broszura (sam tekst)](https://github.com/antonimarek/spiewnik-koled/releases/latest/download/spiewnik_koled_druk.pdf)
 - [broszura z akordami](https://github.com/antonimarek/spiewnik-koled/releases/latest/download/spiewnik_koled_akordy_druk.pdf)
 
+## Jak dodać kolędę
+
+1. Utwórz plik w katalogu `Teksty/`, np. `Teksty/Nowa_koleda.tex` (nazwa bez polskich znaków i spacji). Szablon:
+
+   ```latex
+   \beginsong{Tytuł kolędy}
+   \beginverse
+   \chordson
+   \[D]Pierwsza linia \[A]pierwszej zwrotki,
+   \[G]druga linia z \[D]akordami.
+   \endverse
+   \beginchorus
+   Refren (jeśli jest).
+   \endchorus
+   \beginverse
+   Druga zwrotka,
+   już bez akordów.
+   \endverse
+   \endsong
+   ```
+
+2. Dopisz `\input{Teksty/Nowa_koleda.tex}` w `spiewnik_koled.tex`, **w kolejności alfabetycznej tytułów**. Numeracja i spis treści ułożą się same.
+3. Pastorałkę oznacz kluczem w nagłówku: `\beginsong{Tytuł}[pastoralka]`. Autorów podaje się tak: `\beginsong{Tytuł}[by={Imię Nazwisko}]` (oba klucze można łączyć przecinkiem).
+
+**Akordy**
+- Zapis polski: dur wielką literą (`D`), moll małą (`e`), `H` to h-dur, `B` to b-dur; krzyżyk przez `#` (`f#`, `c#`).
+- Akord stawia się przed sylabą, nad którą ma się pojawić: `\[A]Bóg się \[D]rodzi`.
+- Kilka akordów nad jedną sylabą rozdziela się spacją: `\[G D G]`, nie `\[GDG]`.
+- Akordy wpisuje się zwykle tylko w pierwszej zwrotce, po `\chordson`. W wersji bez akordów są pomijane automatycznie.
+
+Przed wysłaniem zmian warto uruchomić kontrolę plików (to samo sprawdza CI przy każdym PR): końce linii, sklejone akordy, czy piosenka jest dopisana i czy kolejność jest alfabetyczna.
+
+```bash
+python3 scripts/sprawdz.py
+```
+
 ## Budowanie
 
 PDF-y buduje automatycznie GitHub Actions przy każdym pushu na `main` (do pobrania jako artefakt). Nowe wydanie powstaje po wypchnięciu tagu, np.:
 
 ```bash
-git tag v1.1.0 && git push origin v1.1.0
+git tag v1.3.0 && git push origin v1.3.0
 ```
 
 Lokalnie (LuaLaTeX):
@@ -23,5 +66,12 @@ Lokalnie (LuaLaTeX):
 ```bash
 latexmk -lualatex spiewnik_koled.tex
 latexmk -lualatex spiewnik_koled_akordy.tex
+latexmk -lualatex spiewnik_koled_telefon.tex
 latexmk -lualatex spiewnik_koled_druk.tex spiewnik_koled_akordy_druk.tex
+```
+
+Podgląd stron w README (`docs/podglad.png`) odświeża się po zbudowaniu PDF-ów (wymaga `pdftoppm` i Pillow):
+
+```bash
+python3 scripts/podglad.py
 ```

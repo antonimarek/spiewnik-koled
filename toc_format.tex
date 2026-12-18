@@ -1,8 +1,18 @@
 % Wpisy do spisu treści dla każdej piosenki (tytuł + numer strony).
+% Klucz [pastoralka] w \beginsong oznacza pastorałkę w spisie i pod tytułem.
+\newif\ifpastoralka
+\newsongkey{pastoralka}{\pastoralkafalse}[]{\pastoralkatrue}
+\newcommand\znacznikpastoralki{\ {\footnotesize\itshape\color{akcent}pastorałka}}
 \newcommand\toctitle{}
-\newcommand\addtotoc[1]{\addtocontents{toc}{\protect\contentsline
-  {section}{\protect\numberline{\thesongnum}#1}{\thepage}{}}}
+\newcommand\addtotoc[1]{\ifpastoralka
+    \addtocontents{toc}{\protect\contentsline
+      {section}{\protect\numberline{\thesongnum}#1\protect\znacznikpastoralki}{\thepage}{}}%
+  \else
+    \addtocontents{toc}{\protect\contentsline
+      {section}{\protect\numberline{\thesongnum}#1}{\thepage}{}}%
+  \fi}
 \newsongkey{toc}
   {\def\toctitle{\resettitles\addtotoc\songtitle}}
   {\def\toctitle{\addtotoc{#1}}}
-\renewcommand\extendprelude{\showrefs\showauthors\toctitle}
+\renewcommand\extendprelude{\showrefs\showauthors
+  \ifpastoralka{\footnotesize\itshape\color{akcent}pastorałka}\par\fi\toctitle}

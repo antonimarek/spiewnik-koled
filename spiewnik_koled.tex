@@ -23,6 +23,8 @@
     \let\SBbeginchorus\beginchorus\def\beginchorus{\chordsoff\SBbeginchorus}}
 \else
   \usepackage[lyric]{songs}
+  % \chordson w plikach piosenek włączałby akordy także tutaj
+  \AtBeginDocument{\let\chordson\relax}
 \fi
 \usepackage{tocloft}
 \renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
@@ -50,12 +52,6 @@
 \renewcommand{\printsongnum}[1]{\rmfamily\Large\color{akcent}#1}
 % numery zwrotek: mniejsze, w kolorze
 \renewcommand{\printversenum}[1]{{\footnotesize\color{akcent}#1.}\ }
-% nagłówki działów
-\renewcommand{\songsection}[1]{%
-  \clearpage
-  \addtocontents{toc}{\protect\tocdzial{#1}}%
-  \begin{center}\rmfamily\LARGE\scshape\color{akcent}#1\end{center}\vspace{1ex}}
-\newcommand{\tocdzial}[1]{\par\vspace{3pt}{\scshape\color{akcent}#1}\par\vspace{1pt}}
 % ozdobnik: uproszczona ośmioramienna gwiazda (sylwetka gwiazdy z okładki)
 \newcommand{\ozdobnik}{\par\vspace{6pt}\centerline{\tikz[baseline]{
   \fill[akcent] (90:1.7mm) \foreach \k in {1,...,15} {
@@ -98,7 +94,6 @@
 {\linespread{1}\selectfont\tableofcontents}
 \newpage
 
-\newcounter{nastepnapiosenka}
 \newcommand{\ustawienia}{%
   \songcolumns{1}%
   \renewcommand{\colbotglue}{0pt plus 1fil}%
@@ -110,13 +105,14 @@
   \baselineadj=0pt plus 0pt minus 0pt}
 \setlength{\songnumwidth}{.8cm}
 
-\songsection{Kolędy}
 \begin{songs}{}
 \ustawienia
 \input{Teksty/Ach_ubogi.tex}
 \input{Teksty/Aniol_pasterzom.tex}
 \input{Teksty/Bog_sie_rodzi.tex}
+\input{Teksty/Bracia_patrzcie_jeno.tex}
 \input{Teksty/Cicha_noc.tex}
+\input{Teksty/Dnia_jednego_o_polnocy.tex}
 \input{Teksty/Do_szopy.tex}
 \input{Teksty/Dzisiaj_w_Betlejem.tex}
 \input{Teksty/Gdy_sie_chrystus.tex}
@@ -130,8 +126,10 @@
 \input{Teksty/Mizerna_cicha.tex}
 \input{Teksty/Nie_bylo.tex}
 \input{Teksty/O_gwiazdo.tex}
+\input{Teksty/Oj_Maluski.tex}
 \input{Teksty/Pasterze_mili.tex}
 \input{Teksty/Pojdzmy_wszyscy.tex}
+\input{Teksty/Polnoc_juz_byla.tex}
 \input{Teksty/Przybiezeli_do_Betlejem.tex}
 \input{Teksty/Przystapmy_do_szopy.tex}
 \input{Teksty/Tryumfy.tex}
@@ -140,19 +138,6 @@
 \input{Teksty/Wesola_nowine.tex}
 \input{Teksty/Wsrod_nocnej_ciszy.tex}
 \input{Teksty/Z_narodzenia_Pana.tex}
-\setcounter{nastepnapiosenka}{\value{songnum}}
-\end{songs}
-
-\songsection{Pastorałki}
-\begin{songs}{}
-\setcounter{songnum}{\value{nastepnapiosenka}}
-\ustawienia
-\input{Teksty/Bracia_patrzcie_jeno.tex}
-\input{Teksty/Dnia_jednego_o_polnocy.tex}
-\input{Teksty/Oj_Maluski.tex}
-\input{Teksty/Polnoc_juz_byla.tex}
 \input{Teksty/Zlota_Jerozolima_i_biedne_Betlejem.tex}
 \end{songs}
-
-\tylnaokladka
 \end{document}

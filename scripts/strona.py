@@ -243,7 +243,8 @@ def spis(piosenki):
             f'<li data-rok="{h["rok"]}"><a href="{p["slug"]}/" data-tekst="{html.escape("|".join(p["wersy"]))}">'
             f'<span class="ln">{p["nr"]}</span><span class="lt">{html.escape(p["tytul"])}</span>{znacznik}'
             f'<span class="kiedy">{html.escape(h["kiedy"])}</span></a></li>')
-    return SPIS.format(lista="\n".join(lista), pobierz=POBIERZ, repo=REPO)
+    return SPIS.format(lista="\n".join(lista), pobierz=POBIERZ, repo=REPO,
+                       kolednicy=Path("cover/kolednicy.svg").read_text(encoding="utf-8").strip())
 
 
 def strona_glowna(piosenki):
@@ -299,6 +300,7 @@ SPIS = """<section id="spis">
   <ol id="lista">
 {lista}
   </ol>
+  <div class="orszak">{kolednicy}</div>
   <p class="stopka">
     Do druku z akordami: <a href="{pobierz}spiewnik_koled_akordy_druk.pdf">broszura A4</a><br>
     <a href="{repo}">github.com/antonimarek/spiewnik-koled</a>
@@ -331,13 +333,12 @@ SZABLON = r"""<!DOCTYPE html>
   src: url({baza}fonty/kursywa.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }}
 :root {{
   --tlo: #fbfaf7; --tekst: #1d1f22; --slaby: #6b6f76; --akcent: #801818;
-  --linia: #e4e0d8; --pole: #ffffff; --akord: #801818; --blask: rgba(232,180,80,.42);
+  --linia: #e4e0d8; --pole: #ffffff; --akord: #801818;
   --rozmiar: 19px;
 }}
 @media (prefers-color-scheme: dark) {{
   :root {{ --tlo: #17181b; --tekst: #e8e6e1; --slaby: #9a9ea6; --akcent: #e07a6e;
-          --linia: #2c2e33; --pole: #202226; --akord: #f0a08f;
-          --blask: rgba(240,195,110,.30); }}
+          --linia: #2c2e33; --pole: #202226; --akord: #f0a08f; }}
 }}
 * {{ box-sizing: border-box; }}
 html {{ -webkit-text-size-adjust: 100%; }}
@@ -348,17 +349,6 @@ a {{ color: inherit; }}
 header {{ text-align: center; padding: 1.5rem 0 1rem; }}
 header img {{ width: 64px; height: 64px; }}
 @media (prefers-color-scheme: dark) {{ header img {{ filter: invert(.85); }} }}
-/* gwiazda: bardzo wolny obrót i poświata, która delikatnie jaśnieje i przygasa */
-header a {{ display: inline-block; position: relative; }}
-header img {{ display: block; position: relative; }}
-header a::before {{ content: ""; position: absolute; inset: -34px; border-radius: 50%; opacity: .45;
-  background: radial-gradient(circle, var(--blask) 0%, transparent 68%); }}
-@media (prefers-reduced-motion: no-preference) {{
-  header img {{ animation: obrot 90s linear infinite; }}
-  header a::before {{ animation: blask 7s ease-in-out infinite alternate; }}
-}}
-@keyframes obrot {{ to {{ transform: rotate(360deg); }} }}
-@keyframes blask {{ from {{ opacity: .2; transform: scale(.85); }} to {{ opacity: 1; transform: scale(1.05); }} }}
 /* w widoku piosenki bez dużego nagłówka: tekst od razu na ekranie */
 body.w-piosence header {{ display: none; }}
 body.w-piosence main {{ padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }}
@@ -375,7 +365,32 @@ h1 small {{ display: block; font-size: 1.05rem; color: var(--slaby); margin-top:
 #lista .past {{ margin-left: auto; padding-left: .5rem; }}
 .pdf {{ text-align: center; font-size: .9rem; color: var(--slaby); margin: .3rem 0 0; }}
 .pdf a {{ color: var(--akcent); }}
-.stopka {{ text-align: center; color: var(--slaby); font-size: .85rem; margin-top: 2rem; }}
+.stopka {{ text-align: center; color: var(--slaby); font-size: .85rem; margin-top: 1rem; }}
+/* kolędnicy pod spisem: raz wchodzą z lewej i zatrzymują się na środku */
+.orszak {{ overflow: hidden; margin-top: 1.5rem; border-bottom: 1px solid var(--linia); }}
+.kolednicy {{ display: block; width: 190px; height: 70px; margin: 0 auto -3px; fill: var(--tekst); overflow: visible; }}
+.kolednicy .kreska, .kolednicy .noga {{ fill: none; stroke: var(--tekst); stroke-width: 1.5; stroke-linecap: round; }}
+.kolednicy .noga {{ stroke-width: 2.4; transform-box: fill-box; transform-origin: top; }}
+.kolednicy .akcent {{ fill: var(--akcent); }}
+.kolednicy .jasne {{ fill: var(--tlo); }}
+.kolednicy .szczeka {{ transform-origin: 56px 38px; }}
+.kolednicy .drzewce {{ transform-origin: 171px 58px; }}
+@media (prefers-reduced-motion: no-preference) {{
+  .czeka .kolednicy {{ transform: translateX(calc(-50vw - 200px)); }}
+  .ida .kolednicy {{ animation: wejscie 9s linear both; }}
+  .ida .kto {{ animation: krok .45s ease-in-out 20 alternate; }}
+  .ida .drugi {{ animation-delay: -.2s; }}
+  .ida .trzeci {{ animation-delay: -.33s; }}
+  .ida .noga {{ animation: noga .45s ease-in-out 20 alternate; }}
+  .ida .druga {{ animation-direction: alternate-reverse; }}
+  .ida .drzewce {{ animation: drzewce 2.7s ease-in-out infinite alternate; }}
+  .ida .szczeka {{ animation: klap 5s 9.5s infinite; }}
+}}
+@keyframes wejscie {{ from {{ transform: translateX(calc(-50vw - 200px)); }} to {{ transform: none; }} }}
+@keyframes krok {{ to {{ transform: translateY(-1.5px); }} }}
+@keyframes noga {{ from {{ transform: rotate(-20deg); }} to {{ transform: rotate(20deg); }} }}
+@keyframes drzewce {{ from {{ transform: rotate(-3deg); }} to {{ transform: rotate(3deg); }} }}
+@keyframes klap {{ 0%, 3%, 6%, 100% {{ transform: none; }} 1.5%, 4.5% {{ transform: rotate(16deg); }} }}
 .stopka a {{ color: var(--slaby); }}
 .kolejnosc {{ text-align: right; margin: 0; }}
 .kolejnosc button {{ font: inherit; font-size: .85rem; color: var(--slaby); background: none; border: 0; padding: .4rem .2rem;
@@ -535,6 +550,17 @@ body.bez-akordow #dol, body.bez-akordow #ton, body.bez-akordow #gora {{ visibili
       pozycje.slice().sort(function (a, b) {{ return wiek ? a.li.dataset.rok - b.li.dataset.rok : 0; }})
         .forEach(function (p) {{ lista.appendChild(p.li); }});
     }};
+  }}
+
+  // --- kolędnicy ruszają, gdy ktoś dojedzie do końca spisu
+  var orszak = document.querySelector('.orszak');
+  if (orszak && window.IntersectionObserver) {{
+    orszak.classList.add('czeka');
+    new IntersectionObserver(function (wpisy, obs) {{
+      if (!wpisy.some(function (w) {{ return w.isIntersecting; }})) return;
+      orszak.classList.replace('czeka', 'ida');
+      obs.disconnect();
+    }}, {{threshold: .6}}).observe(orszak);
   }}
 
   // --- przesunięcie palcem: następna / poprzednia kolęda

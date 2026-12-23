@@ -366,30 +366,26 @@ h1 small {{ display: block; font-size: 1.05rem; color: var(--slaby); margin-top:
 .pdf {{ text-align: center; font-size: .9rem; color: var(--slaby); margin: .3rem 0 0; }}
 .pdf a {{ color: var(--akcent); }}
 .stopka {{ text-align: center; color: var(--slaby); font-size: .85rem; margin-top: 1rem; }}
-/* kolędnicy pod spisem: raz wchodzą z lewej i zatrzymują się na środku */
-.orszak {{ overflow: hidden; margin-top: 1.5rem; border-bottom: 1px solid var(--linia); }}
+/* kolędnicy pod spisem: stoją w miejscu i każdy buja się w swoim rytmie */
+.orszak {{ margin-top: 1.5rem; border-bottom: 1px solid var(--linia); }}
 .kolednicy {{ display: block; width: 190px; height: 70px; margin: 0 auto -3px; fill: var(--tekst); overflow: visible; }}
 .kolednicy .kreska, .kolednicy .noga {{ fill: none; stroke: var(--tekst); stroke-width: 1.5; stroke-linecap: round; }}
-.kolednicy .noga {{ stroke-width: 2.4; transform-box: fill-box; transform-origin: top; }}
+.kolednicy .noga {{ stroke-width: 2.4; }}
 .kolednicy .akcent {{ fill: var(--akcent); }}
 .kolednicy .jasne {{ fill: var(--tlo); }}
 .kolednicy .szczeka {{ transform-origin: 56px 38px; }}
 .kolednicy .drzewce {{ transform-origin: 171px 58px; }}
 @media (prefers-reduced-motion: no-preference) {{
-  .czeka .kolednicy {{ transform: translateX(calc(-50vw - 200px)); }}
-  .ida .kolednicy {{ animation: wejscie 9s linear both; }}
-  .ida .kto {{ animation: krok .45s ease-in-out 20 alternate; }}
-  .ida .drugi {{ animation-delay: -.2s; }}
-  .ida .trzeci {{ animation-delay: -.33s; }}
-  .ida .noga {{ animation: noga .45s ease-in-out 20 alternate; }}
-  .ida .druga {{ animation-direction: alternate-reverse; }}
-  .ida .drzewce {{ animation: drzewce 2.7s ease-in-out infinite alternate; }}
-  .ida .szczeka {{ animation: klap 5s 9.5s infinite; }}
+  .kto {{ transform-box: fill-box; transform-origin: 50% 100%; animation: gibanie 1.5s ease-in-out infinite alternate; }}
+  .turon {{ animation-duration: 2.1s; }}
+  .dziecko {{ animation-duration: 1.1s; animation-delay: -.5s; }}
+  .krol {{ animation-duration: 1.9s; animation-delay: -1.2s; }}
+  .turon .leb {{ transform-origin: 48px 44px; animation: leb 2.8s ease-in-out infinite alternate; }}
+  .drzewce {{ animation: leb 2.3s -.8s ease-in-out infinite alternate; }}
+  .szczeka {{ animation: klap 5s 2s infinite; }}
 }}
-@keyframes wejscie {{ from {{ transform: translateX(calc(-50vw - 200px)); }} to {{ transform: none; }} }}
-@keyframes krok {{ to {{ transform: translateY(-1.5px); }} }}
-@keyframes noga {{ from {{ transform: rotate(-20deg); }} to {{ transform: rotate(20deg); }} }}
-@keyframes drzewce {{ from {{ transform: rotate(-3deg); }} to {{ transform: rotate(3deg); }} }}
+@keyframes gibanie {{ from {{ transform: rotate(-3.5deg); }} to {{ transform: rotate(3.5deg); }} }}
+@keyframes leb {{ from {{ transform: rotate(-4deg); }} to {{ transform: rotate(4deg); }} }}
 @keyframes klap {{ 0%, 3%, 6%, 100% {{ transform: none; }} 1.5%, 4.5% {{ transform: rotate(16deg); }} }}
 .stopka a {{ color: var(--slaby); }}
 .kolejnosc {{ text-align: right; margin: 0; }}
@@ -550,17 +546,6 @@ body.bez-akordow #dol, body.bez-akordow #ton, body.bez-akordow #gora {{ visibili
       pozycje.slice().sort(function (a, b) {{ return wiek ? a.li.dataset.rok - b.li.dataset.rok : 0; }})
         .forEach(function (p) {{ lista.appendChild(p.li); }});
     }};
-  }}
-
-  // --- kolędnicy ruszają, gdy ktoś dojedzie do końca spisu
-  var orszak = document.querySelector('.orszak');
-  if (orszak && window.IntersectionObserver) {{
-    orszak.classList.add('czeka');
-    new IntersectionObserver(function (wpisy, obs) {{
-      if (!wpisy.some(function (w) {{ return w.isIntersecting; }})) return;
-      orszak.classList.replace('czeka', 'ida');
-      obs.disconnect();
-    }}, {{threshold: .6}}).observe(orszak);
   }}
 
   // --- przesunięcie palcem: następna / poprzednia kolęda

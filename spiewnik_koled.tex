@@ -72,6 +72,9 @@
     -- ({90+22.5*\k}:{mod(\k,2)==1 ? 0.75mm : 1.7mm})} -- cycle;
   \fill[white] (0,0) circle (0.35mm);}}}
 
+% kolędnicy: ten sam rysunek co na stronie (cover/kolednicy.svg -> kolednicy.pdf)
+\newcommand{\kolednicy}[1]{\includegraphics[width=#1]{cover/kolednicy.pdf}}
+
 % przednia okładka: gwiazda (cover/gwiazda.svg -> gwiazda.pdf), tytuł, rok
 \ifdefined\telefon
   \newcommand{\rozmiargwiazdy}{42mm}
@@ -107,8 +110,8 @@
   \begin{center}\color{okladka}
   \vspace*{\fill}
   {\rmfamily\LARGE\scshape\color{akcent}Wesołych Świąt}\par
-  \ozdobnik
-  \vspace{4pt}{\large\the\year}\par
+  \vspace{8mm}\kolednicy{62mm}\par
+  \vspace{6mm}{\large\the\year}\par
   \vspace*{\fill}
   \qrcode[height=26mm,level=M]{https://antonimarek.github.io/spiewnik-koled/}\par
   \vspace{8pt}{\small\scshape Śpiewnik online}\par
@@ -124,6 +127,8 @@
 
 \input{toc_format.tex}
 {\linespread{1}\selectfont\tableofcontents}
+% wersja na telefon nie ma tylnej okładki, więc kolędnicy stoją pod spisem
+\ifdefined\telefon\vfill\begin{center}\kolednicy{50mm}\end{center}\vfill\fi
 \newpage
 
 \newcommand{\ustawienia}{%

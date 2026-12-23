@@ -243,7 +243,8 @@ def spis(piosenki):
             f'<li data-rok="{h["rok"]}"><a href="{p["slug"]}/" data-tekst="{html.escape("|".join(p["wersy"]))}">'
             f'<span class="ln">{p["nr"]}</span><span class="lt">{html.escape(p["tytul"])}</span>{znacznik}'
             f'<span class="kiedy">{html.escape(h["kiedy"])}</span></a></li>')
-    return SPIS.format(lista="\n".join(lista), pobierz=POBIERZ, repo=REPO)
+    return SPIS.format(lista="\n".join(lista), pobierz=POBIERZ, repo=REPO,
+                       kolednicy=Path("cover/kolednicy.svg").read_text(encoding="utf-8").strip())
 
 
 def strona_glowna(piosenki):
@@ -299,6 +300,7 @@ SPIS = """<section id="spis">
   <ol id="lista">
 {lista}
   </ol>
+  <div class="orszak">{kolednicy}</div>
   <p class="stopka">
     Do druku z akordami: <a href="{pobierz}spiewnik_koled_akordy_druk.pdf">broszura A4</a><br>
     <a href="{repo}">github.com/antonimarek/spiewnik-koled</a>
@@ -363,7 +365,28 @@ h1 small {{ display: block; font-size: 1.05rem; color: var(--slaby); margin-top:
 #lista .past {{ margin-left: auto; padding-left: .5rem; }}
 .pdf {{ text-align: center; font-size: .9rem; color: var(--slaby); margin: .3rem 0 0; }}
 .pdf a {{ color: var(--akcent); }}
-.stopka {{ text-align: center; color: var(--slaby); font-size: .85rem; margin-top: 2rem; }}
+.stopka {{ text-align: center; color: var(--slaby); font-size: .85rem; margin-top: 1rem; }}
+/* kolędnicy pod spisem: stoją w miejscu i każdy buja się w swoim rytmie */
+.orszak {{ margin-top: 1.5rem; border-bottom: 1px solid var(--linia); }}
+.kolednicy {{ display: block; width: 190px; height: 70px; margin: 0 auto -3px; fill: var(--tekst); overflow: visible; }}
+.kolednicy .kreska, .kolednicy .noga {{ fill: none; stroke: var(--tekst); stroke-width: 1.5; stroke-linecap: round; }}
+.kolednicy .noga {{ stroke-width: 2.4; }}
+.kolednicy .akcent {{ fill: var(--akcent); }}
+.kolednicy .jasne {{ fill: var(--tlo); }}
+.kolednicy .szczeka {{ transform-origin: 56px 38px; }}
+.kolednicy .drzewce {{ transform-origin: 171px 58px; }}
+@media (prefers-reduced-motion: no-preference) {{
+  .kto {{ transform-box: fill-box; transform-origin: 50% 100%; animation: gibanie 1.5s ease-in-out infinite alternate; }}
+  .turon {{ animation-duration: 2.1s; }}
+  .dziecko {{ animation-duration: 1.1s; animation-delay: -.5s; }}
+  .krol {{ animation-duration: 1.9s; animation-delay: -1.2s; }}
+  .turon .leb {{ transform-origin: 48px 44px; animation: leb 2.8s ease-in-out infinite alternate; }}
+  .drzewce {{ animation: leb 2.3s -.8s ease-in-out infinite alternate; }}
+  .szczeka {{ animation: klap 5s 2s infinite; }}
+}}
+@keyframes gibanie {{ from {{ transform: rotate(-3.5deg); }} to {{ transform: rotate(3.5deg); }} }}
+@keyframes leb {{ from {{ transform: rotate(-4deg); }} to {{ transform: rotate(4deg); }} }}
+@keyframes klap {{ 0%, 3%, 6%, 100% {{ transform: none; }} 1.5%, 4.5% {{ transform: rotate(16deg); }} }}
 .stopka a {{ color: var(--slaby); }}
 .kolejnosc {{ text-align: right; margin: 0; }}
 .kolejnosc button {{ font: inherit; font-size: .85rem; color: var(--slaby); background: none; border: 0; padding: .4rem .2rem;

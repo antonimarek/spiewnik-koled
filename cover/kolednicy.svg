@@ -1,0 +1,33 @@
+<svg class="kolednicy" viewBox="0 0 190 70" aria-hidden="true">
+  <g class="kto turon">
+    <path class="noga" d="M27 58v9"/><path class="noga" d="M44 58v9"/>
+    <path d="M17 62Q13 35 32 32Q47 30 54 42L52 62Q48 58 44 62Q40 58 35 62Q31 58 26 62Q21 58 17 62Z"/>
+    <g class="leb"><path class="kreska" d="M55 27Q50 20 55 14M60 26Q58 19 64 15"/>
+    <path d="M44 38L55 25L61 25L75 32Q76 36 72 36L58 37L50 48Z"/>
+    <path class="szczeka" d="M56 37L72 37Q71 41 67 41L55 43Z"/>
+    <circle class="jasne" cx="61" cy="30" r="1.2"/></g>
+  </g>
+  <g class="kto dziecko">
+    <path class="noga" d="M88 59v8"/><path class="noga" d="M94 59v8"/>
+    <path d="M83 63L88 46Q91 36 94 46L99 63Z"/><circle cx="91" cy="39" r="4.3"/>
+    <path d="M86 38Q86 32 91 32Q96 32 96 38Z"/><circle cx="91" cy="31" r="1.7"/>
+    <path class="kreska" d="M93 49L102 48V51"/>
+    <path class="akcent" d="M99.500 53L102 50.500L104.500 53V59H99.500Z"/>
+  </g>
+  <g class="kto krol">
+    <path class="noga" d="M119 58v9"/><path class="noga" d="M127 58v9"/>
+    <path d="M111 63L118 35Q123 30 128 35L135 63Z"/><circle cx="123" cy="26" r="5"/>
+    <path d="M119 28Q119 36 125 36Q129 33 128 28Z"/>
+    <path class="akcent" d="M117.500 21.500L116.500 13L120 17L123 11.500L126 17L129.500 13L128.500 21.500Z"/>
+    <path class="kreska" d="M127 41L136 40M136 26V66"/>
+  </g>
+  <g class="kto gwiazdor">
+    <path class="noga" d="M154 58v9"/><path class="noga" d="M161 58v9"/>
+    <path d="M148 62L153 38Q157 28 161 38L167 62Z"/><circle cx="157" cy="29" r="4.700"/>
+    <path d="M151 27.500L159 15L162.500 27.500Z"/>
+    <path class="kreska" d="M160 43L171 41"/>
+    <g class="drzewce"><path class="kreska" d="M171 58V14"/>
+    <path class="akcent" d="M171 1L172.900 7.300L178.800 4.200L175.700 10.100L182 12L175.700 13.900L178.800 19.800L172.900 16.700L171 23L169.100 16.700L163.200 19.800L166.300 13.900L160 12L166.300 10.100L163.200 4.200L169.100 7.300Z"/>
+    <circle class="jasne" cx="171" cy="12" r="2"/></g>
+  </g>
+</svg>

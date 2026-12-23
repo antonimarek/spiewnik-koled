@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  # osobno dla każdej gałęzi, żeby PR nie anulował publikacji z main
+  group: strona-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

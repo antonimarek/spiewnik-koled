@@ -331,12 +331,13 @@ SZABLON = r"""<!DOCTYPE html>
   src: url({baza}fonty/kursywa.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }}
 :root {{
   --tlo: #fbfaf7; --tekst: #1d1f22; --slaby: #6b6f76; --akcent: #801818;
-  --linia: #e4e0d8; --pole: #ffffff; --akord: #801818;
+  --linia: #e4e0d8; --pole: #ffffff; --akord: #801818; --blask: rgba(232,180,80,.42);
   --rozmiar: 19px;
 }}
 @media (prefers-color-scheme: dark) {{
   :root {{ --tlo: #17181b; --tekst: #e8e6e1; --slaby: #9a9ea6; --akcent: #e07a6e;
-          --linia: #2c2e33; --pole: #202226; --akord: #f0a08f; }}
+          --linia: #2c2e33; --pole: #202226; --akord: #f0a08f;
+          --blask: rgba(240,195,110,.30); }}
 }}
 * {{ box-sizing: border-box; }}
 html {{ -webkit-text-size-adjust: 100%; }}
@@ -347,6 +348,17 @@ a {{ color: inherit; }}
 header {{ text-align: center; padding: 1.5rem 0 1rem; }}
 header img {{ width: 64px; height: 64px; }}
 @media (prefers-color-scheme: dark) {{ header img {{ filter: invert(.85); }} }}
+/* gwiazda: bardzo wolny obrót i poświata, która delikatnie jaśnieje i przygasa */
+header a {{ display: inline-block; position: relative; }}
+header img {{ display: block; position: relative; }}
+header a::before {{ content: ""; position: absolute; inset: -34px; border-radius: 50%; opacity: .45;
+  background: radial-gradient(circle, var(--blask) 0%, transparent 68%); }}
+@media (prefers-reduced-motion: no-preference) {{
+  header img {{ animation: obrot 90s linear infinite; }}
+  header a::before {{ animation: blask 7s ease-in-out infinite alternate; }}
+}}
+@keyframes obrot {{ to {{ transform: rotate(360deg); }} }}
+@keyframes blask {{ from {{ opacity: .2; transform: scale(.85); }} to {{ opacity: 1; transform: scale(1.05); }} }}
 /* w widoku piosenki bez dużego nagłówka: tekst od razu na ekranie */
 body.w-piosence header {{ display: none; }}
 body.w-piosence main {{ padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }}

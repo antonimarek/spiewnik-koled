@@ -22,10 +22,13 @@ import html
 import json
 import re
 import shutil
+import tomllib
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote, urlparse
 
 GLOWNY = Path("spiewnik_koled.tex")
+HISTORIA = tomllib.loads(Path("historia.toml").read_text(encoding="utf-8"))
 WYJSCIE = Path("_site")
 REPO = "https://github.com/antonimarek/spiewnik-koled"
 POBIERZ = REPO + "/releases/latest/download/"
@@ -60,6 +63,12 @@ def akordy_wersow(tekst, rodzaj, linie):
     wlasne = [" ".join(re.findall(r"\\\[([^\]]*)\]", l)).split() for l in linie]
     m = re.search(rf"^% akordy {rodzaj}: ([\d ]+)$", tekst, re.M)
     return [wlasne[int(n) - 1] for n in m.group(1).split()] if m else wlasne
+
+
+def czysty_wers(linia):
+    """Sam tekst wersu, bez akordów i komend (do wyszukiwarki)."""
+    linia = re.sub(r"\\\[[^\]]*\]|\\rep\{\d+\}", "", linia)
+    return re.sub(r"\s+", " ", re.sub(r"\\echo\{([^}]*)\}", r"\1", linia)).strip()
 
 
 def linia_html(linia, bok=None):
@@ -169,6 +178,8 @@ def piosenka(plik, numer):
         "id": plik.stem.lower(),
         "slug": plik.stem.lower().replace("_", "-"),
         "poczatek": pierwsza_linia,
+        "wersy": [w for _, linie in czesci for w in map(czysty_wers, linie) if w],
+        "historia": HISTORIA.get(plik.stem),
     }
 
 
@@ -199,6 +210,12 @@ def artykul(p, poprz, nast):
     nawig += (f'<a href="../{nast["slug"]}/">{html.escape(nast["tytul"])} →</a>' if nast else "<span></span>")
     nawig += "</nav>"
     autor = f'<p class="autor">{html.escape(p["autor"])}</p>' if p["autor"] else ""
+    h, historia = p["historia"], ""
+    if h:
+        zrodla = ", ".join(f'<a href="{html.escape(quote(z, safe=":/?=&;,()#%"))}">'
+                           f'{urlparse(z).hostname.removeprefix("www.")}</a>' for z in h["zrodla"])
+        historia = (f'<details class="hist"><summary>Skąd ta kolęda? <span>{html.escape(h["kiedy"])}</span></summary>'
+                    f'<p>{html.escape(h["opis"])}</p><p class="zrodla">Źródła: {zrodla}</p></details>')
     kapo = '<p class="kapo"></p>' if p["akordy"] else ""
     transpozycja = (
         '<button id="dol" aria-label="O pół tonu niżej">−</button>'
@@ -208,20 +225,24 @@ def artykul(p, poprz, nast):
     pasek = (f'<div class="pasek" role="toolbar" aria-label="Ustawienia">{transpozycja}'
              '<button id="mniejsza" aria-label="Mniejsza czcionka">A−</button>'
              '<button id="wieksza" aria-label="Większa czcionka">A+</button></div>')
+    if p["akordy"]:
+        pasek += '<div id="chwyt" role="status" hidden></div>'
     return (
         f'<article id="p-{p["id"]}" class="piosenka">'
         f'<a class="wstecz" href="../">← spis</a>'
         f'<h1 class="tytul"><span class="hn">{p["nr"]}</span>{html.escape(p["tytul"])}</h1>'
-        f'{autor}{znacznik}{kapo}<div class="tekst">{p["html"]}</div>{nawig}</article>{pasek}')
+        f'{autor}{znacznik}{kapo}<div class="tekst">{p["html"]}</div>{historia}{nawig}</article>{pasek}')
 
 
 def spis(piosenki):
     lista = []
     for p in piosenki:
         znacznik = '<span class="past">pastorałka</span>' if p["pastoralka"] else ""
+        h = p["historia"] or {"rok": 9999, "kiedy": ""}
         lista.append(
-            f'<li><a href="{p["slug"]}/" data-szukaj="{html.escape(p["tytul"].lower())}">'
-            f'<span class="ln">{p["nr"]}</span><span class="lt">{html.escape(p["tytul"])}</span>{znacznik}</a></li>')
+            f'<li data-rok="{h["rok"]}"><a href="{p["slug"]}/" data-tekst="{html.escape("|".join(p["wersy"]))}">'
+            f'<span class="ln">{p["nr"]}</span><span class="lt">{html.escape(p["tytul"])}</span>{znacznik}'
+            f'<span class="kiedy">{html.escape(h["kiedy"])}</span></a></li>')
     return SPIS.format(lista="\n".join(lista), pobierz=POBIERZ, repo=REPO)
 
 
@@ -272,7 +293,9 @@ SPIS = """<section id="spis">
     <a href="{pobierz}spiewnik_koled_akordy.pdf">z akordami</a> ·
     <a href="{pobierz}spiewnik_koled_telefon.pdf">na telefon</a> ·
     <a href="{pobierz}spiewnik_koled_druk.pdf">do druku</a></p>
-  <input id="szukaj" type="search" placeholder="Szukaj kolędy…" autocomplete="off" aria-label="Szukaj kolędy">
+  <input id="szukaj" type="search" placeholder="Tytuł albo fragment tekstu…" autocomplete="off" aria-label="Szukaj po tytule albo tekście">
+  <p class="kolejnosc"><button id="kolejnosc">od najstarszej</button></p>
+  <p id="brak" role="status" hidden>Nic nie znalazłem. Spróbuj krótszego fragmentu.</p>
   <ol id="lista">
 {lista}
   </ol>
@@ -342,6 +365,14 @@ h1 small {{ display: block; font-size: 1.05rem; color: var(--slaby); margin-top:
 .pdf a {{ color: var(--akcent); }}
 .stopka {{ text-align: center; color: var(--slaby); font-size: .85rem; margin-top: 2rem; }}
 .stopka a {{ color: var(--slaby); }}
+.kolejnosc {{ text-align: right; margin: 0; }}
+.kolejnosc button {{ font: inherit; font-size: .85rem; color: var(--slaby); background: none; border: 0; padding: .4rem .2rem;
+  text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }}
+#brak {{ color: var(--slaby); text-align: center; }}
+.lt small {{ display: block; color: var(--slaby); font-style: italic; font-size: .8em; }}
+.kiedy {{ display: none; margin-left: auto; padding-left: .5rem; color: var(--slaby); font-size: .8em; white-space: nowrap; }}
+.wg-wieku .kiedy {{ display: inline; }}
+.wg-wieku .past {{ display: none; }}
 .wstecz {{ display: inline-block; padding: .6rem 1rem .6rem 0; margin: -.6rem 0 0; color: var(--slaby); text-decoration: none; font-size: .9rem; }}
 h1.tytul {{ font-weight: 400; font-variant: small-caps; font-size: 1.6rem; line-height: 1.15; margin: .8rem 0 .2rem;
   display: flex; gap: .6rem; align-items: baseline; }}
@@ -381,6 +412,21 @@ article > .past {{ display: block; }}
 body.akordy-raz .bok, body.bez-akordow .bok, body.bez-akordow .c, body.bez-akordow .kapo {{ display: none; }}
 body.bez-akordow #dol, body.bez-akordow #ton, body.bez-akordow #gora {{ visibility: hidden; }}
 .rep {{ color: var(--slaby); font-style: normal; font-size: .85em; margin-left: .4em; }}
+.hist {{ margin-top: 1.5rem; max-width: 28rem; font-size: .88rem; color: var(--slaby); }}
+.hist summary {{ cursor: pointer; padding: .5rem 0; }}
+.hist summary span {{ color: var(--akcent); margin-left: .3em; }}
+.hist p {{ margin: .2rem 0 .5rem; }}
+.hist .zrodla {{ font-size: .9em; }}
+.c[data-c], .hist summary {{ cursor: pointer; -webkit-tap-highlight-color: transparent; }}
+#chwyt {{ position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(66px + env(safe-area-inset-bottom));
+  display: flex; gap: 14px; padding: 8px 14px; background: var(--pole); border: 1px solid var(--linia); border-radius: 10px;
+  box-shadow: 0 3px 14px rgba(0,0,0,.18); }}
+#chwyt[hidden] {{ display: none; }}
+#chwyt figure {{ margin: 0; text-align: center; font-size: 16px; }}
+#chwyt figcaption {{ color: var(--akord); font-weight: 600; }}
+#chwyt svg {{ display: block; width: 84px; height: 96px; stroke: var(--tekst); fill: var(--tekst); }}
+#chwyt text {{ stroke: none; font-size: 10px; }}
+#chwyt .pusta {{ fill: none; }}
 .pn {{ display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1rem;
   border-top: 1px solid var(--linia); font-size: .9rem; }}
 .pn a {{ text-decoration: none; color: var(--slaby); }}
@@ -445,11 +491,99 @@ body.bez-akordow #dol, body.bez-akordow #ton, body.bez-akordow #gora {{ visibili
   // --- wyszukiwanie bez polskich znaków
   function bezOgonkow(s) {{ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l'); }}
   var szukaj = document.getElementById('szukaj');
-  if (szukaj) szukaj.addEventListener('input', function () {{
-    var q = bezOgonkow(szukaj.value.trim());
-    document.querySelectorAll('#lista a').forEach(function (a) {{
-      a.parentNode.hidden = q && bezOgonkow(a.dataset.szukaj).indexOf(q) < 0;
+  function prosto(s) {{ return bezOgonkow(s).replace(/[^a-z0-9]+/g, ' ').trim(); }}
+  if (szukaj) {{
+    var lista = el('lista');
+    var pozycje = [].map.call(lista.children, function (li) {{
+      var a = li.firstChild, wersy = a.dataset.tekst.split('|');
+      var proste = wersy.map(prosto), tytul = li.querySelector('.lt');
+      return {{li: li, lt: tytul, nazwa: tytul.textContent, tytul: prosto(tytul.textContent),
+              wersy: wersy, proste: proste, tekst: proste.join(' ')}};
     }});
+    var filtruj = function () {{
+      var q = prosto(szukaj.value), ile = 0;
+      pozycje.forEach(function (p) {{
+        var wTytule = p.tytul.indexOf(q) >= 0, gdzie = p.tekst.indexOf(q);
+        var jest = !q || wTytule || (q.length > 2 && gdzie >= 0);
+        p.li.hidden = !jest;
+        if (jest) ile++;
+        p.lt.textContent = p.nazwa;
+        if (q && jest && !wTytule) {{               // pokaż wers, w którym zaczyna się fragment
+          for (var i = 0, n = 0; n + p.proste[i].length < gdzie; i++) n += p.proste[i].length + 1;
+          p.lt.appendChild(document.createElement('small')).textContent = p.wersy[i];
+        }}
+      }});
+      el('brak').hidden = ile > 0;
+    }};
+    szukaj.addEventListener('input', filtruj);
+    if (szukaj.value) filtruj();                 // po powrocie przeglądarka pamięta wpisany tekst
+    el('kolejnosc').onclick = function () {{
+      var wiek = lista.classList.toggle('wg-wieku');
+      this.textContent = wiek ? 'alfabetycznie' : 'od najstarszej';
+      pozycje.slice().sort(function (a, b) {{ return wiek ? a.li.dataset.rok - b.li.dataset.rok : 0; }})
+        .forEach(function (p) {{ lista.appendChild(p.li); }});
+    }};
+  }}
+
+  // --- przesunięcie palcem: następna / poprzednia kolęda
+  if (art) {{
+    var start = null;
+    document.addEventListener('touchstart', function (e) {{
+      var t = e.touches[0];
+      // brzeg ekranu zostaje dla gestu „wstecz” telefonu, pasek dla przycisków
+      start = e.touches.length === 1 && t.clientX > 30 && t.clientX < innerWidth - 30 && !e.target.closest('.pasek')
+        ? {{x: t.clientX, y: t.clientY, kiedy: Date.now()}} : null;
+    }}, {{passive: true}});
+    document.addEventListener('touchcancel', function () {{ start = null; }});
+    document.addEventListener('touchend', function (e) {{
+      if (!start || e.touches.length) return;
+      var t = e.changedTouches[0], dx = t.clientX - start.x, dy = t.clientY - start.y, czas = Date.now() - start.kiedy;
+      start = null;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy) || czas > 700 || String(getSelection())) return;
+      if (window.visualViewport && visualViewport.scale > 1.05) return;
+      var cel = art.querySelector('.pn').children[dx < 0 ? 1 : 0];
+      if (cel.href) location.replace(cel.href);     // „wstecz” wraca od razu do spisu
+    }});
+  }}
+
+  // --- chwyt gitarowy po dotknięciu akordu. Struny od E do e1, -1 = nie grać
+  var OTWARTE = {{'C': [-1,3,2,0,1,0], 'C7': [-1,3,2,3,1,0], 'Csus2': [-1,3,0,0,1,3], 'D': [-1,-1,0,2,3,2], 'd': [-1,-1,0,2,3,1],
+    'D7': [-1,-1,0,2,1,2], 'Dsus2': [-1,-1,0,2,3,0], 'Dsus4': [-1,-1,0,2,3,3], 'Esus2': [0,2,4,4,0,0],
+    'G': [3,2,0,0,0,3], 'G7': [3,2,0,0,0,1], 'H7': [-1,2,1,2,0,2]}};
+  var NA_E = {{'': [0,2,2,1,0,0], 'm': [0,2,2,0,0,0], '7': [0,2,0,1,0,0], 'm7': [0,2,0,0,0,0], 'sus4': [0,2,2,2,0,0], 'sus7': [0,2,0,2,0,0]}};
+  var NA_A = {{'': [-1,0,2,2,2,0], 'm': [-1,0,2,2,1,0], '7': [-1,0,2,0,2,0], 'm7': [-1,0,2,0,1,0], 'sus2': [-1,0,2,2,0,0], 'sus4': [-1,0,2,2,3,0], 'sus7': [-1,0,2,0,3,0]}};
+  function chwyt(litera, krzyzyk, rodzaj) {{
+    if (rodzaj === 'sus') rodzaj = 'sus4';
+    var dur = litera.toUpperCase(), moll = litera !== dur && rodzaj.indexOf('sus') < 0;
+    var gotowy = OTWARTE[(moll ? litera : dur) + krzyzyk + rodzaj];
+    if (gotowy) return gotowy;
+    var n = POZYCJA[dur] + (krzyzyk ? 1 : 0), k = (moll ? 'm' : '') + rodzaj;
+    var e = (n + 8) % 12, a = (n + 3) % 12;          // próg prymy na strunie E i A
+    var naE = NA_E[k] && (e <= a || !NA_A[k]);
+    return (naE ? NA_E : NA_A)[k].map(function (p) {{ return p < 0 ? p : p + (naE ? e : a); }});
+  }}
+  function rysunek(progi) {{
+    var grane = progi.filter(function (p) {{ return p > 0; }});
+    var od = Math.max.apply(null, grane) <= 4 ? 1 : Math.min.apply(null, grane), s = '';
+    for (var i = 0; i < 6; i++) s += '<path d="M' + (17 + i * 11) + ' 16v72"/>';
+    for (i = 0; i < 5; i++) s += '<path d="M17 ' + (16 + i * 18) + 'h55"' + (i === 0 && od === 1 ? ' stroke-width="3"' : '') + '/>';
+    if (od > 1) s += '<text x="1" y="29">' + od + '</text>';
+    progi.forEach(function (p, i) {{
+      var x = 17 + i * 11;
+      if (p < 0) s += '<path d="M' + (x - 3) + ' 5l6 6m0 -6l-6 6"/>';
+      else if (p === 0) s += '<circle class="pusta" cx="' + x + '" cy="8" r="3"/>';
+      else s += '<circle cx="' + x + '" cy="' + (25 + (p - od) * 18) + '" r="4"/>';
+    }});
+    return '<svg viewBox="0 0 84 96" aria-hidden="true">' + s + '</svg>';
+  }}
+  if (el('chwyt')) document.addEventListener('click', function (e) {{
+    var c = e.target.closest('.c[data-c]'), okno = el('chwyt'), nazwa = c ? c.textContent : '';
+    if (!c || (!okno.hidden && okno.dataset.nazwa === nazwa)) {{ okno.hidden = true; return; }}
+    var h = '';
+    nazwa.replace(/([A-Ha-h])(#?)(sus[247]?|m?7)?/g, function (cale, l, k, r) {{
+      h += '<figure><figcaption>' + cale + '</figcaption>' + rysunek(chwyt(l, k, r || '')) + '</figure>';
+    }});
+    okno.innerHTML = h; okno.dataset.nazwa = nazwa; okno.hidden = false;
   }});
 
   // --- akordy: wszędzie / tylko w 1. zwrotce / wcale (zapamiętywane)

@@ -10,11 +10,13 @@ Sprawdza:
   - czy pliki piosenek używają tylko komend obsługiwanych przez stronę
     internetową (scripts/strona.py),
   - czy mapy melodii (% akordy zwrotki: 1 2 1 2) pasują do liczby wersów i wskazują
-    wersy z akordami.
+    wersy z akordami,
+  - czy każda piosenka ma wpis w historia.toml (i odwrotnie) z kompletem pól.
 """
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 GLOWNY = Path("spiewnik_koled.tex")
@@ -81,6 +83,20 @@ for plik in sorted(Path("Teksty").glob("*.tex")):
                     blad(plik, f"„% akordy {nazwa}”: {n} nie jest numerem wersu z akordami")
         elif z_akordami and len(z_akordami) < len(wersy):
             blad(plik, f"wersy bez akordów: dopisz „% akordy {nazwa}: ...” (zob. README)")
+
+# 7. pochodzenie kolęd
+try:
+    historia = tomllib.loads(Path("historia.toml").read_text(encoding="utf-8"))
+except tomllib.TOMLDecodeError as e:
+    historia = {}
+    blad("historia.toml", f"błąd składni: {e}")
+nazwy = {p.stem for p in Path("Teksty").glob("*.tex")}
+if historia:
+    for n in sorted(nazwy ^ set(historia)):
+        blad("historia.toml", f"brak wpisu [{n}]" if n in nazwy else f"[{n}] nie ma pliku w Teksty/")
+    for n, h in historia.items():
+        if not (isinstance(h.get("rok"), int) and h.get("kiedy") and h.get("opis") and h.get("zrodla")):
+            blad("historia.toml", f"[{n}]: potrzebne są rok (liczba), kiedy, opis i zrodla")
 
 # 3. kompletność i 4. kolejność
 glowny = GLOWNY.read_text(encoding="utf-8")

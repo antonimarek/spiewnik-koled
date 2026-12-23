@@ -10,8 +10,14 @@ Obsługiwany podzbiór pakietu songs (pilnuje go scripts/sprawdz.py):
   \\beginverse ... \\endverse, \\beginchorus ... \\endchorus
   \\[akord], \\echo{...}, \\rep{n}; \\chordson, \\chordsoff i \\vspace są pomijane.
 
+Akordy są w plikach tylko w 1. zwrotce i 1. refrenie; kolejne dostają je z boku wersu.
+Wers bez akordów bierze je z wersu o tej samej melodii, wskazanego w komentarzu
+"% akordy zwrotki: 1 2 1 2" (albo "refrenu"): 3. wers gra się jak 1., 4. jak 2.
+Refren jest powtarzany po każdej zwrotce, po której w pliku nie ma innego.
+
 Uruchomienie z katalogu głównego repozytorium:  python3 scripts/strona.py
 """
+import hashlib
 import html
 import json
 import re
@@ -49,8 +55,17 @@ def klucze(opcje):
     return wynik
 
 
-def linia_html(linia):
-    """Jedna linia tekstu z akordami -> HTML (segmenty akord + tekst)."""
+def akordy_wersow(tekst, rodzaj, linie):
+    """Akordy każdego wersu 1. zwrotki lub refrenu, z uwzględnieniem mapy melodii."""
+    wlasne = [" ".join(re.findall(r"\\\[([^\]]*)\]", l)).split() for l in linie]
+    m = re.search(rf"^% akordy {rodzaj}: ([\d ]+)$", tekst, re.M)
+    return [wlasne[int(n) - 1] for n in m.group(1).split()] if m else wlasne
+
+
+def linia_html(linia, bok=None):
+    """Jedna linia tekstu z akordami -> HTML (segmenty akord + tekst).
+
+    bok: akordy do pokazania z boku wersu, który nie ma własnych."""
     linia = linia.strip()
     # \rep{n} -> znacznik powtórzenia
     linia = re.sub(r"\\rep\{(\d+)\}", lambda m: f"\x00REP{m.group(1)}\x00", linia)
@@ -71,6 +86,9 @@ def linia_html(linia):
         t = re.sub(r"\x00REP(\d+)\x00", r'<span class="rep">×\1</span>', t)
         return t
 
+    if not ma_akordy and bok:
+        akordy = "".join(f'<span class="c" data-c="{html.escape(a)}">{html.escape(a)}</span>' for a in bok)
+        return f'<div class="l b"><span>{tekst_html(czesci[0])}</span><span class="bok">{akordy}</span></div>'
     if not ma_akordy:
         return f'<div class="l">{tekst_html(czesci[0])}</div>'
     out = []
@@ -108,12 +126,27 @@ def piosenka(plik, numer):
     tytul, opcje = m.group(1), klucze(m.group(2))
     tekst = re.sub(r"\\(chordson|chordsoff)\b", "", tekst)
     tekst = re.sub(r"\\vspace\{[^}]*\}", "", tekst)
+    czesci = [(m.group(1), [l for l in m.group(2).splitlines() if l.strip()])
+              for m in re.finditer(r"\\begin(verse|chorus)(.*?)\\end\1", tekst, re.S)]
+    refren = next((linie for rodzaj, linie in czesci if rodzaj == "chorus"), None)
+    if refren:                                  # refren po każdej zwrotce
+        pelne = []
+        for i, (rodzaj, linie) in enumerate(czesci):
+            pelne.append((rodzaj, linie))
+            if rodzaj == "verse" and (i + 1 == len(czesci) or czesci[i + 1][0] == "verse"):
+                pelne.append(("chorus", refren))
+        czesci = pelne
     bloki = []
     nr_zwrotki = 0
-    for b in re.finditer(r"\\begin(verse|chorus)(.*?)\\end\1", tekst, re.S):
-        rodzaj, tresc = b.group(1), b.group(2)
-        linie = [l for l in tresc.splitlines() if l.strip()]
-        wnetrze = "".join(linia_html(l) for l in linie)
+    akordy = {}                                 # rodzaj -> akordy wersów pierwszego bloku
+    for rodzaj, linie in czesci:
+        bok = [None] * len(linie)
+        if rodzaj not in akordy:
+            akordy[rodzaj] = akordy_wersow(tekst, "zwrotki" if rodzaj == "verse" else "refrenu", linie)
+        elif len(akordy[rodzaj]) == len(linie):
+            bok = akordy[rodzaj]
+            linie = [re.sub(r"\\\[[^\]]*\]", "", l) for l in linie]
+        wnetrze = "".join(linia_html(l, b) for l, b in zip(linie, bok))
         if rodzaj == "verse":
             nr_zwrotki += 1
             bloki.append(f'<div class="zw"><span class="nr">{nr_zwrotki}.</span>{wnetrze}</div>')
@@ -123,7 +156,7 @@ def piosenka(plik, numer):
     pierwsza_linia = ""
     for l in re.sub(r"\\\[[^\]]*\]", "", tekst).splitlines():
         l = re.sub(r"\\(rep|echo)\{([^}]*)\}", lambda m: "" if m.group(1) == "rep" else m.group(2), l).strip()
-        if l and not l.startswith("\\"):
+        if l and not l.startswith(("\\", "%")):
             pierwsza_linia = l.rstrip(" ,;:.!")
             break
     return {
@@ -166,20 +199,20 @@ def artykul(p, poprz, nast):
     nawig += (f'<a href="../{nast["slug"]}/">{html.escape(nast["tytul"])} →</a>' if nast else "<span></span>")
     nawig += "</nav>"
     autor = f'<p class="autor">{html.escape(p["autor"])}</p>' if p["autor"] else ""
-    narzedzia = ""
-    if p["akordy"]:
-        narzedzia = (
-            '<div class="tr" aria-label="Transpozycja">'
-            '<button class="dol" aria-label="O pół tonu niżej">−</button>'
-            '<span class="ton"></span>'
-            '<button class="gora" aria-label="O pół tonu wyżej">+</button>'
-            '<button class="zero">oryginał</button>'
-            '</div><p class="kapo"></p>')
+    kapo = '<p class="kapo"></p>' if p["akordy"] else ""
+    transpozycja = (
+        '<button id="dol" aria-label="O pół tonu niżej">−</button>'
+        '<button id="ton" aria-label="Wróć do oryginalnej tonacji"></button>'
+        '<button id="gora" aria-label="O pół tonu wyżej">+</button>'
+        '<button id="akordy"></button>') if p["akordy"] else ""
+    pasek = (f'<div class="pasek" role="toolbar" aria-label="Ustawienia">{transpozycja}'
+             '<button id="mniejsza" aria-label="Mniejsza czcionka">A−</button>'
+             '<button id="wieksza" aria-label="Większa czcionka">A+</button></div>')
     return (
         f'<article id="p-{p["id"]}" class="piosenka">'
         f'<a class="wstecz" href="../">← spis</a>'
         f'<h1 class="tytul"><span class="hn">{p["nr"]}</span>{html.escape(p["tytul"])}</h1>'
-        f'{autor}{znacznik}{narzedzia}<div class="tekst">{p["html"]}</div>{nawig}</article>')
+        f'{autor}{znacznik}{kapo}<div class="tekst">{p["html"]}</div>{nawig}</article>{pasek}')
 
 
 def spis(piosenki):
@@ -254,7 +287,7 @@ SZABLON = r"""<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{tytul}</title>
 {meta}
 <link rel="icon" href="{baza}favicon.svg" type="image/svg+xml">
@@ -264,10 +297,15 @@ SZABLON = r"""<!DOCTYPE html>
 <meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Śpiewnik">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
+@font-face {{ font-family: "EB Garamond"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url({baza}fonty/prosta-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }}
+@font-face {{ font-family: "EB Garamond"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url({baza}fonty/prosta.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }}
+@font-face {{ font-family: "EB Garamond"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url({baza}fonty/kursywa-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }}
+@font-face {{ font-family: "EB Garamond"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url({baza}fonty/kursywa.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }}
 :root {{
   --tlo: #fbfaf7; --tekst: #1d1f22; --slaby: #6b6f76; --akcent: #801818;
   --linia: #e4e0d8; --pole: #ffffff; --akord: #801818;
@@ -288,7 +326,7 @@ header img {{ width: 64px; height: 64px; }}
 @media (prefers-color-scheme: dark) {{ header img {{ filter: invert(.85); }} }}
 /* w widoku piosenki bez dużego nagłówka: tekst od razu na ekranie */
 body.w-piosence header {{ display: none; }}
-body.w-piosence .ustawienia {{ justify-content: flex-end; margin: 0; }}
+body.w-piosence main {{ padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }}
 h1 {{ font-weight: 400; font-variant: small-caps; letter-spacing: .03em; margin: .6rem 0 0; font-size: 1.9rem; line-height: 1.1; }}
 h1 small {{ display: block; font-size: 1.05rem; color: var(--slaby); margin-top: .3rem; }}
 #szukaj {{ width: 100%; font: inherit; padding: .55rem .8rem; border: 1px solid var(--linia);
@@ -304,21 +342,27 @@ h1 small {{ display: block; font-size: 1.05rem; color: var(--slaby); margin-top:
 .pdf a {{ color: var(--akcent); }}
 .stopka {{ text-align: center; color: var(--slaby); font-size: .85rem; margin-top: 2rem; }}
 .stopka a {{ color: var(--slaby); }}
-.wstecz {{ color: var(--slaby); text-decoration: none; font-size: .9rem; }}
+.wstecz {{ display: inline-block; padding: .6rem 1rem .6rem 0; margin: -.6rem 0 0; color: var(--slaby); text-decoration: none; font-size: .9rem; }}
 h1.tytul {{ font-weight: 400; font-variant: small-caps; font-size: 1.6rem; line-height: 1.15; margin: .8rem 0 .2rem;
   display: flex; gap: .6rem; align-items: baseline; }}
 .hn {{ color: var(--akcent); font-size: .85em; }}
 .autor {{ color: var(--slaby); font-size: .8rem; margin: 0; }}
 article > .past {{ display: block; }}
-.tr {{ display: flex; align-items: center; gap: .4rem; margin: .9rem 0 .2rem; flex-wrap: wrap; }}
-.tr button {{ font: inherit; font-size: .95rem; min-width: 2.4rem; height: 2.2rem; border: 1px solid var(--linia);
-  background: var(--pole); color: var(--tekst); border-radius: 6px; cursor: pointer; }}
-.tr .zero {{ padding: 0 .7rem; color: var(--slaby); }}
-.tr .zero[disabled] {{ opacity: .4; cursor: default; }}
-.ton {{ min-width: 7.5rem; text-align: center; font-size: .95rem; }}
-.ton b {{ color: var(--akord); }}
+/* pasek przy kciuku: rozmiary w px, żeby nie rósł razem z czcionką tekstu */
+.pasek {{ position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 5px;
+  padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); background: var(--tlo); border-top: 1px solid var(--linia); }}
+.pasek button {{ font: inherit; font-size: 16px; line-height: 1.1; min-width: 44px; height: 44px; padding: 0 4px;
+  border: 1px solid var(--linia); background: var(--pole); color: var(--tekst); border-radius: 8px; cursor: pointer;
+  touch-action: manipulation; }}
+#ton {{ width: 66px; border-color: transparent; background: none; color: var(--akord); font-weight: 600; }}
+#ton small {{ display: block; font-size: 12px; font-weight: 400; color: var(--slaby); }}
+#akordy {{ width: 72px; margin-right: auto; }}
+#akordy small {{ display: block; font-size: 12px; color: var(--akcent); }}
+#mniejsza:first-child {{ margin-left: auto; }}
+@media (min-width: 40rem) {{ #akordy {{ margin-right: 1rem; }} #mniejsza:first-child {{ margin-left: 0; }} }}
+@media (max-width: 359px) {{ .pasek {{ gap: 2px; padding-left: 3px; padding-right: 3px; }} #ton {{ width: 56px; }} #akordy {{ width: 64px; }} }}
 .kapo {{ color: var(--slaby); font-size: .85rem; margin: .2rem 0 0; min-height: 1.2em; }}
-.tekst {{ margin-top: 1rem; }}
+.tekst {{ margin-top: 1rem; max-width: 28rem; }}
 .zw, .ref {{ margin: 0 0 1rem; position: relative; }}
 .zw {{ padding-left: 1.6rem; }}
 .nr {{ position: absolute; left: 0; color: var(--akcent); font-size: .75em; top: .15em; }}
@@ -326,20 +370,21 @@ article > .past {{ display: block; }}
 .zw:has(.a) .nr {{ top: 1.3em; }}
 .l {{ min-height: 1.35em; }}
 .l.a {{ display: flex; flex-wrap: wrap; align-items: flex-end; }}
-.s {{ display: inline-flex; flex-direction: column; white-space: pre; }}
+.s {{ display: inline-flex; flex-direction: column; white-space: pre-wrap; }}
 .c {{ color: var(--akord); font-weight: 600; font-style: normal; font-size: .82em; line-height: 1.2;
   min-height: 1.2em; padding-right: .35em; font-family: "EB Garamond", Georgia, serif; }}
-body.bez-akordow .c {{ display: none; }}
-body.bez-akordow .tr, body.bez-akordow .kapo {{ display: none; }}
+/* kolejne zwrotki: akordy z boku wersu, przygaszone */
+.l.b {{ display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; }}
+.l.b > :first-child {{ padding-left: 1em; text-indent: -1em; }}
+.bok {{ flex: none; white-space: nowrap; }}
+.bok .c {{ color: var(--slaby); font-weight: 400; font-size: .72em; padding: 0 0 0 .4em; }}
+body.akordy-raz .bok, body.bez-akordow .bok, body.bez-akordow .c, body.bez-akordow .kapo {{ display: none; }}
+body.bez-akordow #dol, body.bez-akordow #ton, body.bez-akordow #gora {{ visibility: hidden; }}
 .rep {{ color: var(--slaby); font-style: normal; font-size: .85em; margin-left: .4em; }}
 .pn {{ display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1rem;
   border-top: 1px solid var(--linia); font-size: .9rem; }}
 .pn a {{ text-decoration: none; color: var(--slaby); }}
 .pn a:last-child {{ text-align: right; }}
-.ustawienia {{ display: flex; justify-content: center; gap: .5rem; margin: .5rem 0; flex-wrap: wrap; }}
-.ustawienia button {{ font: inherit; font-size: .85rem; padding: .3rem .7rem; border: 1px solid var(--linia);
-  background: var(--pole); color: var(--slaby); border-radius: 999px; cursor: pointer; }}
-.ustawienia button[aria-pressed="true"] {{ color: var(--akcent); border-color: var(--akcent); }}
 </style>
 </head>
 <body{klasa}>
@@ -348,11 +393,6 @@ body.bez-akordow .tr, body.bez-akordow .kapo {{ display: none; }}
   <a href="{baza}"><img src="{baza}gwiazda.svg" alt=""></a>
   <h1>Śpiewnik<small>kolęd i pastorałek</small></h1>
 </header>
-<div class="ustawienia">
-  <button id="przelacz-akordy" aria-pressed="true">akordy</button>
-  <button id="mniejsza" aria-label="Mniejsza czcionka">A−</button>
-  <button id="wieksza" aria-label="Większa czcionka">A+</button>
-</div>
 {tresc}
 </main>
 <script>
@@ -379,33 +419,28 @@ body.bez-akordow .tr, body.bez-akordow .kapo {{ display: none; }}
   function zapis(id) {{ try {{ return parseInt(localStorage.getItem('tr:' + id), 10) || 0; }} catch (e) {{ return 0; }} }}
   function zapisz(id, o) {{ try {{ o ? localStorage.setItem('tr:' + id, o) : localStorage.removeItem('tr:' + id); }} catch (e) {{}} }}
 
-  function ustaw(art, o) {{
-    o = ((o % 12) + 18) % 12 - 6;      // zakres -6..+5
-    art.dataset.o = o;
+  function el(id) {{ return document.getElementById(id); }}
+  var art = document.querySelector('article.piosenka');
+  var polton = 0;
+  function ustaw(o) {{
+    polton = o = ((o % 12) + 18) % 12 - 6;      // zakres -6..+5
     var akordy = art.querySelectorAll('.c[data-c]');
-    akordy.forEach(function (el) {{ el.textContent = przesun(el.dataset.c, o); }});
-    var ton = art.querySelector('.ton');
-    if (ton && akordy.length) {{
-      var pierwszy = akordy[0].dataset.c;
-      var oryg = nazwaTonacji(pierwszy), teraz = nazwaTonacji(przesun(pierwszy, o));
-      ton.innerHTML = o === 0 ? '<b>' + oryg + '</b>'
-        : '<b>' + teraz + '</b> <small>(' + (o > 0 ? '+' : '−') + Math.abs(o) + ')</small>';
-      art.querySelector('.zero').disabled = o === 0;
-      var kapo = art.querySelector('.kapo');
-      if (o < 0) kapo.textContent = 'Z kapodastrem na ' + (-o) + '. progu zagrasz w oryginalnej tonacji (' + oryg + ').';
-      else if (o > 0) kapo.textContent = 'Albo: chwyty z oryginału (' + oryg + ') i kapodaster na ' + o + '. progu.';
-      else kapo.textContent = '';
-    }}
+    akordy.forEach(function (e) {{ e.textContent = przesun(e.dataset.c, o); }});
+    var pierwszy = akordy[0].dataset.c;
+    var oryg = nazwaTonacji(pierwszy), teraz = nazwaTonacji(przesun(pierwszy, o));
+    el('ton').innerHTML = teraz + (o ? '<small>' + (o > 0 ? '+' : '−') + Math.abs(o) + ' ↺</small>' : '');
+    var kapo = art.querySelector('.kapo');
+    if (o < 0) kapo.textContent = 'Z kapodastrem na ' + (-o) + '. progu zagrasz w oryginalnej tonacji (' + oryg + ').';
+    else if (o > 0) kapo.textContent = 'Albo: chwyty z oryginału (' + oryg + ') i kapodaster na ' + o + '. progu.';
+    else kapo.textContent = '';
     zapisz(art.id, o);
   }}
-
-  document.querySelectorAll('article.piosenka').forEach(function (art) {{
-    if (!art.querySelector('.tr')) return;
-    art.querySelector('.dol').onclick = function () {{ ustaw(art, +art.dataset.o - 1); }};
-    art.querySelector('.gora').onclick = function () {{ ustaw(art, +art.dataset.o + 1); }};
-    art.querySelector('.zero').onclick = function () {{ ustaw(art, 0); }};
-    ustaw(art, zapis(art.id));
-  }});
+  if (el('ton')) {{
+    el('dol').onclick = function () {{ ustaw(polton - 1); }};
+    el('gora').onclick = function () {{ ustaw(polton + 1); }};
+    el('ton').onclick = function () {{ ustaw(0); }};
+    ustaw(zapis(art.id));
+  }}
 
   // --- wyszukiwanie bez polskich znaków
   function bezOgonkow(s) {{ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l'); }}
@@ -417,15 +452,23 @@ body.bez-akordow .tr, body.bez-akordow .kapo {{ display: none; }}
     }});
   }});
 
-  // --- ustawienia: akordy, wielkość czcionki (zapamiętywane)
-  var przycisk = document.getElementById('przelacz-akordy');
-  function akordy(wl) {{
-    document.body.classList.toggle('bez-akordow', !wl);
-    przycisk.setAttribute('aria-pressed', wl);
-    try {{ localStorage.setItem('akordy', wl ? '1' : '0'); }} catch (e) {{}}
+  // --- akordy: wszędzie / tylko w 1. zwrotce / wcale (zapamiętywane)
+  var TRYBY = {{'1': 'wszędzie', 'raz': '1. zwrotka', '0': 'ukryte'}}, KOLEJNY = {{'1': 'raz', 'raz': '0', '0': '1'}};
+  var tryb = '1';
+  function akordy(t) {{
+    tryb = TRYBY[t] ? t : '1';
+    document.body.classList.toggle('bez-akordow', tryb === '0');
+    document.body.classList.toggle('akordy-raz', tryb === 'raz');
+    el('akordy').innerHTML = 'akordy<small>' + TRYBY[tryb] + '</small>';
+    try {{ localStorage.setItem('akordy', tryb); }} catch (e) {{}}
   }}
-  przycisk.onclick = function () {{ akordy(document.body.classList.contains('bez-akordow')); }};
-  try {{ akordy(localStorage.getItem('akordy') !== '0'); }} catch (e) {{ akordy(true); }}
+  if (el('akordy')) {{
+    try {{ tryb = localStorage.getItem('akordy'); }} catch (e) {{}}
+    akordy(tryb);
+    el('akordy').onclick = function () {{ akordy(KOLEJNY[tryb]); }};
+  }}
+
+  // --- wielkość czcionki (zapamiętywana)
   var rozmiar = 19;
   try {{ rozmiar = parseInt(localStorage.getItem('rozmiar'), 10) || 19; }} catch (e) {{}}
   function czcionka(r) {{
@@ -433,14 +476,76 @@ body.bez-akordow .tr, body.bez-akordow .kapo {{ display: none; }}
     document.documentElement.style.setProperty('--rozmiar', rozmiar + 'px');
     try {{ localStorage.setItem('rozmiar', rozmiar); }} catch (e) {{}}
   }}
-  document.getElementById('mniejsza').onclick = function () {{ czcionka(rozmiar - 2); }};
-  document.getElementById('wieksza').onclick = function () {{ czcionka(rozmiar + 2); }};
   czcionka(rozmiar);
+  if (art) {{
+    el('mniejsza').onclick = function () {{ czcionka(rozmiar - 2); }};
+    el('wieksza').onclick = function () {{ czcionka(rozmiar + 2); }};
+  }}
+
+  // --- ekran nie gaśnie przy otwartej piosence; po 20 min bez dotknięcia już może
+  if (art && 'wakeLock' in navigator) {{
+    var blokada = null, prosba = false, zegar;
+    var czuwaj = function () {{
+      clearTimeout(zegar);
+      zegar = setTimeout(function () {{ if (blokada) blokada.release(); }}, 20 * 60 * 1000);
+      if (blokada || prosba || document.visibilityState !== 'visible') return;
+      prosba = true;
+      navigator.wakeLock.request('screen').then(function (b) {{
+        blokada = b; prosba = false;
+        b.addEventListener('release', function () {{ blokada = null; }});
+      }}, function () {{ prosba = false; }});      // np. tryb oszczędzania baterii
+    }};
+    document.addEventListener('visibilitychange', czuwaj);
+    ['click', 'scroll'].forEach(function (z) {{ window.addEventListener(z, czuwaj, {{passive: true}}); }});
+    czuwaj();
+  }}
+
+  // --- działanie bez internetu
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('{baza}sw.js').catch(function () {{}});
 }})();
 </script>
 </body>
 </html>
 """
+
+# Po pierwszym wejściu cała strona jest w pamięci telefonu. Nazwa pamięci zależy od
+# treści plików, więc po zmianie na stronie przeglądarka pobiera nowy komplet.
+SW = """const PAMIEC = "spiewnik-@WERSJA@";
+const PLIKI = @PLIKI@;
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(PAMIEC)
+    .then(p => p.addAll(PLIKI.map(u => new Request(u, {cache: "reload"}))))
+    .then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys()
+    .then(n => Promise.all(n.filter(x => x.startsWith("spiewnik-") && x !== PAMIEC).map(x => caches.delete(x))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.open(PAMIEC).then(async p => {
+    const jest = await p.match(e.request, {ignoreSearch: true});
+    if (jest) return jest;
+    try { return await fetch(e.request); }
+    catch (b) { if (e.request.mode === "navigate") return p.match("./"); throw b; }
+  }));
+});
+"""
+
+
+def service_worker():
+    pliki = sorted(p for p in WYJSCIE.rglob("*") if p.is_file()
+                   and p.name not in {".nojekyll", "sitemap.xml", "OFL.txt"})
+    skrot = hashlib.sha256()
+    adresy = []
+    for p in pliki:
+        adres = p.relative_to(WYJSCIE).as_posix()
+        skrot.update(adres.encode() + p.read_bytes())
+        adresy.append(re.sub(r"index\.html$", "", adres) or "./")
+    skrot.update(SW.encode())
+    return SW.replace("@WERSJA@", skrot.hexdigest()[:12]).replace("@PLIKI@", json.dumps(adresy))
+
 
 if __name__ == "__main__":
     piosenki = [piosenka(p, i) for i, p in enumerate(wczytaj_liste(), 1)]
@@ -455,7 +560,7 @@ if __name__ == "__main__":
         (WYJSCIE / p["slug"] / "index.html").write_text(strona_piosenki(p, poprz, nast), encoding="utf-8")
     (WYJSCIE / "sitemap.xml").write_text(mapa(piosenki), encoding="utf-8")
     shutil.copy("cover/gwiazda.svg", WYJSCIE / "gwiazda.svg")
-    for plik in Path("web").iterdir():          # ikonki, favicon, manifest
-        shutil.copy(plik, WYJSCIE / plik.name)
+    shutil.copytree("web", WYJSCIE, dirs_exist_ok=True)     # ikonki, manifest, fonty
     (WYJSCIE / ".nojekyll").write_text("")
+    (WYJSCIE / "sw.js").write_text(service_worker(), encoding="utf-8")   # na końcu: spisuje wszystkie pliki
     print(f"Zapisano {WYJSCIE}/: spis + {len(piosenki)} stron piosenek + sitemap.xml")

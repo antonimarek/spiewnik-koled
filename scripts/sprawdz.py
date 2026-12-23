@@ -8,7 +8,9 @@ Sprawdza:
   - czy piosenki są wczytane w kolejności alfabetycznej tytułów,
   - czy każde \\beginsong ma swoje \\endsong,
   - czy pliki piosenek używają tylko komend obsługiwanych przez stronę
-    internetową (scripts/strona.py).
+    internetową (scripts/strona.py),
+  - czy mapy melodii (% akordy zwrotki: 1 2 1 2) pasują do liczby wersów i wskazują
+    wersy z akordami.
 """
 import re
 import subprocess
@@ -60,6 +62,25 @@ for plik in sorted(Path("Teksty").glob("*.tex")):
         blad(plik, f"komenda \\{komenda} nie jest obsługiwana przez stronę (scripts/strona.py)")
     if tekst.count("\\beginsong") != tekst.count("\\endsong"):
         blad(plik, "liczba \\beginsong różni się od liczby \\endsong")
+
+# 6. mapy melodii: skąd wers bierze akordy
+for plik in sorted(Path("Teksty").glob("*.tex")):
+    tekst = plik.read_text(encoding="utf-8")
+    czysty = re.sub(r"\\(chordson|chordsoff)\b|\\vspace\{[^}]*\}", "", tekst)
+    for nazwa, rodzaj in (("zwrotki", "verse"), ("refrenu", "chorus")):
+        blok = re.search(rf"\\begin{rodzaj}(.*?)\\end{rodzaj}", czysty, re.S)
+        wersy = [w for w in blok.group(1).splitlines() if w.strip()] if blok else []
+        z_akordami = {i for i, w in enumerate(wersy, 1) if "\\[" in w}
+        mapa = re.search(rf"^% akordy {nazwa}:(.*)$", tekst, re.M)
+        if mapa:
+            numery = mapa.group(1).split()
+            if len(numery) != len(wersy):
+                blad(plik, f"„% akordy {nazwa}” ma {len(numery)} pozycji, a wersów jest {len(wersy)}")
+            for n in numery:
+                if not n.isdigit() or int(n) not in z_akordami:
+                    blad(plik, f"„% akordy {nazwa}”: {n} nie jest numerem wersu z akordami")
+        elif z_akordami and len(z_akordami) < len(wersy):
+            blad(plik, f"wersy bez akordów: dopisz „% akordy {nazwa}: ...” (zob. README)")
 
 # 3. kompletność i 4. kolejność
 glowny = GLOWNY.read_text(encoding="utf-8")

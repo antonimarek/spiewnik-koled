@@ -6,7 +6,7 @@
 
 ## Strona internetowa
 
-**[antonimarek.github.io/spiewnik-koled](https://antonimarek.github.io/spiewnik-koled/)**: wszystkie kolędy w przeglądarce, z wyszukiwarką i **transpozycją akordów** (przyciski − / +, z podpowiedzią kapodastra). Wybrana tonacja, wielkość czcionki i włączenie akordów zapamiętują się w przeglądarce; tryb ciemny według ustawień telefonu.
+**[antonimarek.github.io/spiewnik-koled](https://antonimarek.github.io/spiewnik-koled/)**: wszystkie kolędy w przeglądarce, z wyszukiwarką i **transpozycją akordów** (przyciski − / +, z podpowiedzią kapodastra). W kolejnych zwrotkach akordy są przygaszone z boku wersu; można je pokazać wszędzie, tylko w 1. zwrotce albo wcale. Ustawienia zapamiętują się w przeglądarce; tryb ciemny według ustawień telefonu. Przy otwartej piosence ekran nie gaśnie, a po pierwszym wejściu strona działa też bez internetu.
 
 Stronę można dodać do ekranu głównego telefonu i otwierać jak aplikację: na iPhonie w Safari **Udostępnij → Do ekranu początkowego**, na Androidzie w Chrome **⋮ → Dodaj do ekranu głównego**. Kod QR na tylnej okładce PDF-ów prowadzi na stronę.
 
@@ -54,6 +54,7 @@ Do druku w domu (A4, druk dwustronny z obracaniem wzdłuż krótszej krawędzi, 
 - Akord stawia się przed sylabą, nad którą ma się pojawić: `\[A]Bóg się \[D]rodzi`.
 - Kilka akordów nad jedną sylabą rozdziela się spacją: `\[G D G]`, nie `\[GDG]`.
 - Akordy wpisuje się zwykle tylko w pierwszej zwrotce, po `\chordson`. W wersji bez akordów są pomijane automatycznie.
+- Jeśli część wersów zwrotki nie ma akordów, bo powtarza melodię, wpisz na początku pliku, z którego wersu je brać: `% akordy zwrotki: 1 2 1 2` znaczy, że 3. wers gra się jak 1., a 4. jak 2. Tak samo `% akordy refrenu: ...`. Strona pokazuje według tego akordy w kolejnych zwrotkach.
 
 Przed wysłaniem zmian warto uruchomić kontrolę plików (to samo sprawdza CI przy każdym PR): końce linii, sklejone akordy, czy piosenka jest dopisana i czy kolejność jest alfabetyczna.
 

@@ -6,7 +6,7 @@
 
 ## Strona internetowa
 
-**[antonimarek.github.io/spiewnik-koled](https://antonimarek.github.io/spiewnik-koled/)**: wszystkie kolędy w przeglądarce, z wyszukiwarką i **transpozycją akordów** (przyciski − / +, z podpowiedzią kapodastra). W kolejnych zwrotkach akordy są przygaszone z boku wersu; można je pokazać wszędzie, tylko w 1. zwrotce albo wcale. Ustawienia zapamiętują się w przeglądarce; tryb ciemny według ustawień telefonu. Przy otwartej piosence ekran nie gaśnie, a po pierwszym wejściu strona działa też bez internetu.
+**[antonimarek.github.io/spiewnik-koled](https://antonimarek.github.io/spiewnik-koled/)**: wszystkie kolędy w przeglądarce, z wyszukiwarką (po tytule i po tekście) i **transpozycją akordów** (przyciski − / +, z podpowiedzią kapodastra). W kolejnych zwrotkach akordy są przygaszone z boku wersu; można je pokazać wszędzie, tylko w 1. zwrotce albo wcale. Ustawienia zapamiętują się w przeglądarce; tryb ciemny według ustawień telefonu. Przy otwartej piosence ekran nie gaśnie, a po pierwszym wejściu strona działa też bez internetu. Przesunięcie palcem w bok przechodzi do następnej lub poprzedniej kolędy, a dotknięcie akordu pokazuje chwyt. Pod każdą kolędą jest krótka notka o jej pochodzeniu, a spis można ułożyć od najstarszej.
 
 Stronę można dodać do ekranu głównego telefonu i otwierać jak aplikację: na iPhonie w Safari **Udostępnij → Do ekranu początkowego**, na Androidzie w Chrome **⋮ → Dodaj do ekranu głównego**. Kod QR na tylnej okładce PDF-ów prowadzi na stronę.
 
@@ -48,6 +48,7 @@ Do druku w domu (A4, druk dwustronny z obracaniem wzdłuż krótszej krawędzi, 
 
 2. Dopisz `\input{Teksty/Nowa_koleda.tex}` w `spiewnik_koled.tex`, **w kolejności alfabetycznej tytułów**. Numeracja i spis treści ułożą się same.
 3. Pastorałkę oznacz kluczem w nagłówku: `\beginsong{Tytuł}[pastoralka]`. Autorów podaje się tak: `\beginsong{Tytuł}[by={Imię Nazwisko}]` (oba klucze można łączyć przecinkiem).
+4. Dodaj w `historia.toml` wpis o pochodzeniu: rok, opis i źródła (opis pól jest na początku pliku).
 
 **Akordy**
 - Zapis polski: dur wielką literą (`D`), moll małą (`e`), `H` to h-dur, `B` to b-dur; krzyżyk przez `#` (`f#`, `c#`).

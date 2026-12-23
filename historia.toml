@@ -1,0 +1,197 @@
+# Pochodzenie kolęd, pokazywane na stronie internetowej. Klucz to nazwa pliku z Teksty/.
+#   rok    liczba do układania „od najstarszej”: rok najstarszego zapisu albo przybliżenie
+#   kiedy  to, co widać na stronie
+#   opis   kilka zdań; rzeczy niepewne opisujemy jako niepewne
+#   zrodla adresy, z których pochodzą informacje
+
+[Ach_ubogi]
+rok = 1750
+kiedy = "XVIII w."
+opis = "Tekst to anonimowa kolęda z XVIII wieku. Melodię napisał Piotr Studziński (zm. 1889). Śpiewa się ją też na melodię „Jezus malusieńki”."
+zrodla = ["https://hymnary.org/hymn/SE2002/31"]
+
+[Aniol_pasterzom]
+rok = 1551
+kiedy = "XVI w."
+opis = "Jedna z najstarszych polskich kolęd śpiewanych do dziś. To przekład fragmentu średniowiecznej łacińskiej pieśni „Dies est laetitiae”. Siedem zwrotek, jeszcze bez melodii, zapisano w rękopisie kórnickim z lat 1551–1555."
+zrodla = ["https://pl.wikipedia.org/wiki/Anioł_pasterzom_mówił", "https://hymnary.org/text/aniol_pasterzom_mowil"]
+
+[Bog_sie_rodzi]
+rok = 1792
+kiedy = "1792"
+opis = "Słowa napisał Franciszek Karpiński. Ukazały się w 1792 roku w „Pieśniach nabożnych”, wydrukowanych w Supraślu, pod tytułem „O Narodzeniu Pańskim”. Autor melodii jest nieznany. Ma ona rytm poloneza i tradycja łączy ją z polonezem koronacyjnym polskich królów, ale źródła nie zgadzają się, którego."
+zrodla = ["https://en.wikipedia.org/wiki/God_Is_Born"]
+
+[Bracia_patrzcie_jeno]
+rok = 1795
+kiedy = "koniec XVIII w.?"
+opis = "Często przypisywana Franciszkowi Karpińskiemu, ale bez pewności. Najwcześniejszy znany druk to zbiór Teofila Klonowskiego z 1858 roku i to on spopularyzował dzisiejszą melodię."
+zrodla = ["https://www.polskatradycja.pl/piesni/koledy/bracia-patrzcie-jeno.html"]
+
+[Cicha_noc]
+rok = 1818
+kiedy = "1818"
+opis = "Najbardziej znana kolęda świata jest austriacka. Słowa napisał ks. Joseph Mohr, melodię Franz Xaver Gruber, a pierwszy raz zabrzmiała w Wigilię 1818 roku w Oberndorfie koło Salzburga, z gitarą. Polski tekst ułożył około 1930 roku Piotr Maszyński."
+zrodla = ["https://en.wikipedia.org/wiki/Silent_Night", "https://radiokielce.pl/202421/cicha-noc-historia-wigilijna-141493"]
+
+[Dnia_jednego_o_polnocy]
+rok = 1843
+kiedy = "przed 1843"
+opis = "Ludowa pastorałka nieznanego autora. Najwcześniejszy zapis, do którego dotarliśmy, to zbiór ks. Michała Marcina Mioduszewskiego z 1843 roku. Sama kolęda może być starsza."
+zrodla = ["https://pl.wikisource.org/wiki/Dnia_jednego_o_północy"]
+
+[Do_szopy]
+rok = 1810
+kiedy = "początek XIX w."
+opis = "Anonimowa kolęda z początku XIX wieku."
+zrodla = ["https://hymnary.org/hymn/SE2002/48"]
+
+[Dzisiaj_w_Betlejem]
+rok = 1878
+kiedy = "przed 1878"
+opis = "Anonimowa. Najwcześniejszy zapis, do którego dotarliśmy, to śpiewnik ks. Jana Siedleckiego z 1878 roku. Sama kolęda może być starsza."
+zrodla = ["https://hymnary.org/text/dzisiaj_w_betlejem_dzisiaj_w_betlejem"]
+
+[Gdy_sie_chrystus]
+rok = 1843
+kiedy = "przed 1843"
+opis = "Anonimowa. Najwcześniejszy zapis, do którego dotarliśmy, to zbiór ks. Michała Marcina Mioduszewskiego z 1843 roku. Sama kolęda może być starsza."
+zrodla = ["https://hymnary.org/text/gdy_sie_chrystus_rodzi"]
+
+[Gdy_sliczna_Panna]
+rok = 1750
+kiedy = "XVIII w."
+opis = "Anonimowa kołysanka z XVIII wieku. Ks. Mioduszewski wydał ją w 1843 roku."
+zrodla = ["https://hymnary.org/hymn/SE2002/52"]
+
+[Gore_gwiazda]
+rok = 1750
+kiedy = "XVIII w."
+opis = "Autor nieznany. Najstarszy zapis pochodzi z XVIII-wiecznego rękopisu krakowskich karmelitanek, a drukiem słowa i melodia ukazały się w 1843 roku. „Gore” znaczy „płonie”."
+zrodla = ["https://pl.wikipedia.org/wiki/Gore_gwiazda_Jezusowi"]
+
+[Hej_w_dzien]
+rok = 1754
+kiedy = "XVIII w."
+opis = "Pastorałka nieznanego autora. Melodię zapisały benedyktynki w latach 1754 i 1758, a w 1843 roku wydał ją ks. Mioduszewski."
+zrodla = ["https://pl.wikipedia.org/wiki/Hej,_w_dzień_narodzenia", "https://www.polskatradycja.pl/piesni/koledy/hej-w-dzien-narodzenia.html"]
+
+[Jezus_malusienki]
+rok = 1750
+kiedy = "XVIII w."
+opis = "Anonimowa. Znana z XVIII-wiecznego rękopisu franciszkańskiego, a drukiem wydał ją w 1843 roku ks. Mioduszewski."
+zrodla = ["https://hymnary.org/text/jezus_malusienki"]
+
+[Jezusa_narodzonego]
+rok = 1799
+kiedy = "XVIII–XIX w."
+opis = "Autor i wiek są niepewne. Jedni wywodzą ją z góralskiego folkloru końca XVIII wieku, inni datują tekst na koniec XIX wieku i wskazują Stefana Bortkiewicza jako możliwego autora."
+zrodla = ["https://www.polskatradycja.pl/piesni/koledy/jezusa-narodzonego.html", "https://sjp.pwn.pl/poradnia/haslo/niejasne-slowa-koledy-i-Ewangelii;11903.html"]
+
+[Lulajze_jezuniu]
+rok = 1705
+kiedy = "XVII/XVIII w."
+opis = "Prawdopodobnie z drugiej połowy XVII wieku. Najstarszy zachowany tekst pochodzi ze zbioru z 1705 roku, przechowywanego w Archiwum Archidiecezjalnym w Poznaniu. Jej motyw słychać w środkowej części Scherza h-moll op. 20 Fryderyka Chopina."
+zrodla = ["https://pl.wikipedia.org/wiki/Lulajże,_Jezuniu"]
+
+[Medrcy_swiata]
+rok = 1878
+kiedy = "przed 1878"
+opis = "Słowa przypisuje się Stefanowi Bortkiewiczowi, melodię napisał ks. Zygmunt Odelgiewicz (1820–1899). Często podaje się XVII wiek, ale najstarszy znany druk to śpiewnik ks. Siedleckiego z 1878 roku."
+zrodla = ["https://pl.wikipedia.org/wiki/Mędrcy_świata,_monarchowie", "https://hymnary.org/hymn/SE2002/109"]
+
+[Mizerna_cicha]
+rok = 1849
+kiedy = "1849"
+opis = "Wiersz Teofila Lenartowicza z 1849 roku, pierwotnie o jedenastu zwrotkach. Najbardziej znaną melodię napisał około 1900 roku Jan Gall, wcześniejszą Jakub Wrzeciono."
+zrodla = ["https://en.wikipedia.org/wiki/Mizerna_cicha"]
+
+[Nie_bylo]
+rok = 1932
+kiedy = "1932"
+opis = "Słowa napisał w 1932 roku ks. Mateusz Jeż, melodię w 1938 roku ks. Józef Łaś. Pierwszy raz wykonano ją 2 lutego 1939 roku w Nowym Sączu. Szczególnie bliska stała się ludziom w czasie okupacji."
+zrodla = ["https://pl.wikipedia.org/wiki/Nie_było_miejsca_dla_Ciebie"]
+
+[O_gwiazdo]
+rok = 1878
+kiedy = "przed 1878"
+opis = "Prawdopodobnie z drugiej połowy XIX wieku. Jako autorów wymienia się ks. Zygmunta Odelgiewicza i Alojzego Orszuloka, ale źródła różnią się, kto napisał słowa, a kto melodię. W 1878 roku wydał ją ks. Siedlecki."
+zrodla = ["https://dziedzictwo.ekai.pl/text.show?id=3622", "https://www.polskatradycja.pl/piesni/koledy/o-gwiazdo-betlejemska.html"]
+
+[Oj_Maluski]
+rok = 1808
+kiedy = "przed 1808"
+opis = "Najstarszy znany zapis to krakowski rękopis franciszkanek od św. Jędrzeja z 1808 roku. Refren dodano później, a z czasem dopisano też wiele zwrotek. Była to jedna z ulubionych pastorałek Jana Pawła II, który dokładał do niej własne."
+zrodla = ["https://pl.wikipedia.org/wiki/Oj,_maluśki,_maluśki", "https://bibliotekapiosenki.pl/utwory/Oj_maluski_maluski"]
+
+[Pasterze_mili]
+rok = 1752
+kiedy = "XVIII w."
+opis = "Autor nieznany. Benedyktynki ze Staniątek zapisały ją w kancjonałach z lat 1752, 1754 i 1758. Najczęściej śpiewaną melodię przypisuje się Piotrowi Studzińskiemu."
+zrodla = ["https://bibliotekapiosenki.pl/utwory/Pasterze_mili_(Pasterze_mili_coscie_widzieli_)"]
+
+[Pojdzmy_wszyscy]
+rok = 1843
+kiedy = "przed 1843"
+opis = "Anonimowa. Najwcześniejszy zapis, do którego dotarliśmy, to zbiór ks. Michała Marcina Mioduszewskiego z 1843 roku. Sama kolęda może być starsza."
+zrodla = ["https://hymnary.org/text/pojdzmy_wszyscy_do_stajenki"]
+
+[Polnoc_juz_byla]
+rok = 1767
+kiedy = "XVIII w."
+opis = "Autor nieznany. Tekst jest w XVIII-wiecznym rękopisie krakowskich karmelitanek i w zbiorze Szlichtyna z 1767 roku. Melodia zapisana w 1843 roku różniła się od śpiewanej dzisiaj."
+zrodla = ["https://pl.wikipedia.org/wiki/Północ_już_była"]
+
+[Przybiezeli_do_Betlejem]
+rok = 1630
+kiedy = "ok. 1630"
+opis = "Pochodzi z „Symfonii anielskich” Jana Żabczyca, wydanych w Krakowie około 1630 roku. Śpiewano ją wtedy na melodię świeckiej piosenki. Refrenu „Chwała na wysokości” w oryginale nie było, dodano go znacznie później."
+zrodla = ["https://pl.wikipedia.org/wiki/Przybieżeli_do_Betlejem", "https://hymnary.org/text/przybiezeli_do_betlejem_pasterze"]
+
+[Przystapmy_do_szopy]
+rok = 1903
+kiedy = "ok. 1903"
+opis = "Anonimowa, być może z Wielkopolski. Najwcześniejsze zapisy, do których dotarliśmy, są z początku XX wieku (śpiewnik Tomasza Flaszy). Niektórzy datują ją na przełom XVIII i XIX wieku."
+zrodla = ["https://www.bibliotekapiosenki.pl/Przystapmy_do_szopy", "https://www.polskatradycja.pl/piesni/koledy/przystapmy-do-szopy.html"]
+
+[Tryumfy]
+rok = 1750
+kiedy = "XVIII w."
+opis = "Anonimowa kolęda z XVIII wieku. W 1843 roku wydał ją ks. Mioduszewski."
+zrodla = ["https://hymnary.org/text/tryumfy"]
+
+[W_dzien_bozego]
+rok = 1767
+kiedy = "XVIII w."
+opis = "Autor nieznany. Większość źródeł wskazuje XVIII wiek i karmelitański zapis z 1767 roku, choć zdarza się też XVII. Ptasi chór ma rozpisane głosy jak prawdziwy: słowik śpiewa dyszkantem, szczygieł altem, szpak tenorem, a gołąbek basem."
+zrodla = ["https://bliskopolski.pl/kosciol/koledy/w-dzien-bozego-narodzenia/", "https://www.portel.pl/spoleczenstwo/historia-jednej-koledy-w-dzien-bozego-narodzenia/109146"]
+
+[W_zlobie_lezy]
+rok = 1700
+kiedy = "XVII/XVIII w."
+opis = "Słowa tradycja przypisuje ks. Piotrowi Skardze, a melodię polonezowi koronacyjnemu Władysława IV. Jedno i drugie jest niepewne: Skarga zmarł w 1612 roku, a Władysław IV został królem dopiero w 1632. Po angielsku śpiewa się ją jako „Infant Holy, Infant Lowly”."
+zrodla = ["https://en.wikipedia.org/wiki/Infant_Holy,_Infant_Lowly", "https://hymnary.org/hymn/SE2002/84"]
+
+[Wesola_nowine]
+rok = 1878
+kiedy = "przed 1878"
+opis = "Słowa są anonimowe. Melodię przypisuje się Józefowi Wygrzewalskiemu. W 1878 roku wydał ją ks. Siedlecki."
+zrodla = ["https://hymnary.org/text/wesola_nowine_bracia_sluchajcie"]
+
+[Wsrod_nocnej_ciszy]
+rok = 1800
+kiedy = "XVIII/XIX w."
+opis = "Anonimowa, z przełomu XVIII i XIX wieku. Drukiem ukazała się w 1853 roku w dodatku do śpiewnika ks. Mioduszewskiego. Zwyczajowo rozpoczyna pasterkę."
+zrodla = ["https://en.wikipedia.org/wiki/Midst_Quiet_Night", "https://hymnary.org/hymn/SE2002/86"]
+
+[Z_narodzenia_Pana]
+rok = 1843
+kiedy = "przed 1843"
+opis = "Anonimowa. Najwcześniejszy zapis, do którego dotarliśmy, to zbiór ks. Michała Marcina Mioduszewskiego z 1843 roku. Sama kolęda może być starsza."
+zrodla = ["https://hymnary.org/text/z_narodzenia_pana_dzien_dzis_wesoly"]
+
+[Zlota_Jerozolima_i_biedne_Betlejem]
+rok = 1993
+kiedy = "1993"
+opis = "Najmłodsza w tym śpiewniku. Muzykę napisał Jacek Zieliński, słowa Leszek Aleksander Moczulski, a nagrali ją Skaldowie na płytę „Moje Betlejem”. Pierwsze wydanie, na kasecie, jest z 1993 roku."
+zrodla = ["https://pl.wikipedia.org/wiki/Moje_Betlejem"]

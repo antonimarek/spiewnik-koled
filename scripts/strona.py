@@ -243,8 +243,11 @@ def spis(piosenki):
             f'<li data-rok="{h["rok"]}"><a href="{p["slug"]}/" data-tekst="{html.escape("|".join(p["wersy"]))}">'
             f'<span class="ln">{p["nr"]}</span><span class="lt">{html.escape(p["tytul"])}</span>{znacznik}'
             f'<span class="kiedy">{html.escape(h["kiedy"])}</span></a></li>')
-    return SPIS.format(lista="\n".join(lista), pobierz=POBIERZ, repo=REPO,
-                       kolednicy=Path("cover/kolednicy.svg").read_text(encoding="utf-8").strip())
+    orszak = Path("cover/kolednicy.svg").read_text(encoding="utf-8").strip()
+    # sam turoń, do pustego wyniku wyszukiwania
+    turon = re.search(r'<g class="kto turon">.*?(?=\s*<g class="kto )', orszak, re.S).group()
+    turon = f'<svg class="kolednicy sam" viewBox="8 8 75 60" aria-hidden="true">{turon}</svg>'
+    return SPIS.format(lista="\n".join(lista), pobierz=POBIERZ, repo=REPO, kolednicy=orszak, turon=turon)
 
 
 def strona_glowna(piosenki):
@@ -296,7 +299,7 @@ SPIS = """<section id="spis">
     <a href="{pobierz}spiewnik_koled_druk.pdf">do druku</a></p>
   <input id="szukaj" type="search" placeholder="Tytuł albo fragment tekstu…" autocomplete="off" aria-label="Szukaj po tytule albo tekście">
   <p class="kolejnosc"><button id="kolejnosc">od najstarszej</button></p>
-  <p id="brak" role="status" hidden>Nic nie znalazłem. Spróbuj krótszego fragmentu.</p>
+  <p id="brak" role="status" hidden>{turon}Nic nie znalazłem. Spróbuj krótszego fragmentu.</p>
   <ol id="lista">
 {lista}
   </ol>
@@ -383,6 +386,7 @@ h1 small {{ display: block; font-size: 1.05rem; color: var(--slaby); margin-top:
   .turon .leb {{ transform-origin: 48px 44px; animation: leb 2.8s ease-in-out infinite alternate; }}
   .drzewce {{ animation: leb 2.3s -.8s ease-in-out infinite alternate; }}
   .szczeka {{ animation: klap 5s 2s infinite; }}
+  .sam .szczeka {{ animation-duration: 2.8s; animation-delay: .4s; }}
 }}
 @keyframes gibanie {{ from {{ transform: rotate(-3.5deg); }} to {{ transform: rotate(3.5deg); }} }}
 @keyframes leb {{ from {{ transform: rotate(-4deg); }} to {{ transform: rotate(4deg); }} }}
@@ -392,6 +396,8 @@ h1 small {{ display: block; font-size: 1.05rem; color: var(--slaby); margin-top:
 .kolejnosc button {{ font: inherit; font-size: .85rem; color: var(--slaby); background: none; border: 0; padding: .4rem .2rem;
   text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }}
 #brak {{ color: var(--slaby); text-align: center; }}
+#brak:not([hidden]) ~ .orszak {{ display: none; }}
+.kolednicy.sam {{ width: 100px; height: 80px; margin: 1.5rem auto .6rem; }}
 .lt small {{ display: block; color: var(--slaby); font-style: italic; font-size: .8em; }}
 .kiedy {{ display: none; margin-left: auto; padding-left: .5rem; color: var(--slaby); font-size: .8em; white-space: nowrap; }}
 .wg-wieku .kiedy {{ display: inline; }}

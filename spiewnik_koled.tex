@@ -66,6 +66,9 @@
 \renewcommand{\printsongnum}[1]{\rmfamily\Large\color{akcent}#1}
 % numery zwrotek: mniejsze, w kolorze
 \renewcommand{\printversenum}[1]{{\footnotesize\color{akcent}#1.}\ }
+% dopisek pod piosenką, np. inny wariant wersu
+\newcommand{\dopisek}[1]{\par\vspace{4pt}{\noindent\raggedright\leftskip=\versenumwidth
+  \footnotesize\itshape\color{akcent}#1\par}}
 % ozdobnik: uproszczona ośmioramienna gwiazda (sylwetka gwiazdy z okładki)
 \newcommand{\ozdobnik}{\par\vspace{6pt}\centerline{\tikz[baseline]{
   \fill[akcent] (90:1.7mm) \foreach \k in {1,...,15} {

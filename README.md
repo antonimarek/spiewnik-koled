@@ -56,6 +56,7 @@ Do druku w domu (A4, druk dwustronny z obracaniem wzdłuż krótszej krawędzi, 
 - Kilka akordów nad jedną sylabą rozdziela się spacją: `\[G D G]`, nie `\[GDG]`.
 - Akordy wpisuje się zwykle tylko w pierwszej zwrotce, po `\chordson`. W wersji bez akordów są pomijane automatycznie.
 - Jeśli część wersów zwrotki nie ma akordów, bo powtarza melodię, wpisz na początku pliku, z którego wersu je brać: `% akordy zwrotki: 1 2 1 2` znaczy, że 3. wers gra się jak 1., a 4. jak 2. Tak samo `% akordy refrenu: ...`. Strona pokazuje według tego akordy w kolejnych zwrotkach.
+- Krótką uwagę pod piosenką (np. inny wariant wersu) wpisuje się po ostatniej zwrotce: `\dopisek{Zamiast … śpiewa się też: …}`.
 
 Przed wysłaniem zmian warto uruchomić kontrolę plików (to samo sprawdza CI przy każdym PR): końce linii, sklejone akordy, czy piosenka jest dopisana i czy kolejność jest alfabetyczna.
 

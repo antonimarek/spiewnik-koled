@@ -23,7 +23,7 @@ GLOWNY = Path("spiewnik_koled.tex")
 ALFABET = "aąbcćdeęfghijklłmnńoóprsśtuvwxyzźż"
 AKORD = re.compile(r"[A-Ha-h][#b]?(?:sus\d|maj7|m7|7)?(?:/[A-Ha-h][#b]?)?")
 DOZWOLONE = {"beginsong", "endsong", "beginverse", "endverse", "beginchorus", "endchorus",
-             "chordson", "chordsoff", "echo", "rep", "vspace"}
+             "chordson", "chordsoff", "echo", "rep", "vspace", "dopisek"}
 bledy = []
 
 

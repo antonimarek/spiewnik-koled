@@ -9,6 +9,7 @@ Obsługiwany podzbiór pakietu songs (pilnuje go scripts/sprawdz.py):
   \\beginsong{Tytuł}[by={...}, pastoralka] ... \\endsong
   \\beginverse ... \\endverse, \\beginchorus ... \\endchorus
   \\[akord], \\echo{...}, \\rep{n}; \\chordson, \\chordsoff i \\vspace są pomijane.
+  \\dopisek{...} (uwaga pod piosenką, np. inny wariant wersu).
 
 Akordy są w plikach tylko w 1. zwrotce i 1. refrenie; kolejne dostają je z boku wersu.
 Wers bez akordów bierze je z wersu o tej samej melodii, wskazanego w komentarzu
@@ -135,6 +136,8 @@ def piosenka(plik, numer):
     tytul, opcje = m.group(1), klucze(m.group(2))
     tekst = re.sub(r"\\(chordson|chordsoff)\b", "", tekst)
     tekst = re.sub(r"\\vspace\{[^}]*\}", "", tekst)
+    dopiski = re.findall(r"\\dopisek\{([^}]*)\}", tekst)
+    tekst = re.sub(r"\\dopisek\{[^}]*\}", "", tekst)
     czesci = [(m.group(1), [l for l in m.group(2).splitlines() if l.strip()])
               for m in re.finditer(r"\\begin(verse|chorus)(.*?)\\end\1", tekst, re.S)]
     refren = next((linie for rodzaj, linie in czesci if rodzaj == "chorus"), None)
@@ -175,6 +178,7 @@ def piosenka(plik, numer):
         "pastoralka": bool(opcje.get("pastoralka")),
         "akordy": bool(pierwszy),
         "html": "".join(bloki),
+        "dopiski": dopiski,
         "id": plik.stem.lower(),
         "slug": plik.stem.lower().replace("_", "-"),
         "poczatek": pierwsza_linia,
@@ -217,6 +221,7 @@ def artykul(p, poprz, nast):
         historia = (f'<details class="hist"><summary>Skąd ta kolęda? <span>{html.escape(h["kiedy"])}</span></summary>'
                     f'<p>{html.escape(h["opis"])}</p><p class="zrodla">Źródła: {zrodla}</p></details>')
     kapo = '<p class="kapo"></p>' if p["akordy"] else ""
+    dopiski = "".join(f'<p class="dopisek">{html.escape(d)}</p>' for d in p["dopiski"])
     transpozycja = (
         '<button id="dol" aria-label="O pół tonu niżej">−</button>'
         '<button id="ton" aria-label="Wróć do oryginalnej tonacji"></button>'
@@ -231,7 +236,7 @@ def artykul(p, poprz, nast):
         f'<article id="p-{p["id"]}" class="piosenka">'
         f'<a class="wstecz" href="../">← spis</a>'
         f'<h1 class="tytul"><span class="hn">{p["nr"]}</span>{html.escape(p["tytul"])}</h1>'
-        f'{autor}{znacznik}{kapo}<div class="tekst">{p["html"]}</div>{historia}{nawig}</article>{pasek}')
+        f'{autor}{znacznik}{kapo}<div class="tekst">{p["html"]}</div>{dopiski}{historia}{nawig}</article>{pasek}')
 
 
 def spis(piosenki):
@@ -441,6 +446,7 @@ article > .past {{ display: block; }}
 body.akordy-raz .bok, body.bez-akordow .bok, body.bez-akordow .c, body.bez-akordow .kapo {{ display: none; }}
 body.bez-akordow #dol, body.bez-akordow #ton, body.bez-akordow #gora {{ visibility: hidden; }}
 .rep {{ color: var(--slaby); font-style: normal; font-size: .85em; margin-left: .4em; }}
+.dopisek {{ color: var(--akcent); font-style: italic; font-size: .85rem; margin: .8rem 0 0; max-width: 28rem; }}
 .hist {{ margin-top: 1.5rem; max-width: 28rem; font-size: .88rem; color: var(--slaby); }}
 .hist summary {{ cursor: pointer; padding: .5rem 0; }}
 .hist summary span {{ color: var(--akcent); margin-left: .3em; }}
